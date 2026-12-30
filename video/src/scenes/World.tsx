@@ -23,10 +23,10 @@ export function handState(t: number) {
 const fill = (k: number, n: number) => (c: Cells) => { const own = TEXTS[NAMES[k]]; DATA_REFS.forEach((ref) => { const e = c.text(ref); if (!e) return; const g = GRADE_CELLS.indexOf(ref); const on = ref === 'D9' ? true : g >= 0 && g < n; e.style.visibility = on ? 'visible' : 'hidden'; if (on) e.textContent = own[ref] ?? ''; }); c.root.querySelectorAll<HTMLElement>('.xl-missing').forEach((e) => { e.style.background = 'none'; }); };
 
 const camera = (t: number): Cam => ({
-  x: keys(t, [[0, HOME.cx], [T.pull1, HOME.cx], [6.0, 402, E.io3], [T.pull2, 422, E.sine], [10.2, 1150, E.io3], [T.seat, 1270, E.lin], [13.1, 800, E.io4], [T.tip, 812, E.lin], [17.3, HOME.cx, E.io3], [T.rush, HOME.cx + 20, E.sine], [24.4, HOME.cx + 330, E.io2]]) + noise(t * 0.35, 1) * 2,
+  x: keys(t, [[0, HOME.cx], [T.pull1, HOME.cx], [6.0, 402, E.io3], [T.pull2, 422, E.sine], [10.2, 1150, E.io3], [T.seat, 1270, E.lin], [13.1, 800, E.io4], [T.tip, 812, E.lin], [17.2, HOME.cx, E.io3], [17.5, HOME.cx + 4, E.lin], [18.7, 846, E.io2], [T.rush, 856, E.sine], [24.4, HOME.cx + 330, E.io2]]) + noise(t * 0.35, 1) * 2,
   y: keys(t, [[0, HOME.cy], [T.pull1, HOME.cy], [6.0, 588], [T.pull2, 580, E.sine], [10.2, 318], [T.seat, 318, E.lin], [13.1, 566, E.io4], [T.tip, 566], [17.3, 180], [24.4, 40, E.io2]]),
-  z: keys(t, [[0, 0], [T.tip, 0], [17.3, 252], [T.rush, 262, E.sine], [24.4, 600, E.io2]]),
-  zoom: keys(t, [[0, 12.2], [T.born, 11.7, E.lin], [T.pull1, 10.6, E.io2], [6.0, 2.62, E.io4], [T.pull2, 2.5, E.lin], [10.2, 0.92, E.io4], [T.seat, 0.84, E.lin], [13.1, 3.3, E.io4], [T.tip, 3.05, E.lin], [17.3, 0.8, E.io4], [T.rush, 0.83, E.lin], [24.4, 1.62, E.io2]]),
+  z: keys(t, [[0, 0], [T.tip, 0], [17.2, 252], [17.5, 254, E.lin], [18.7, 408, E.io2], [T.rush, 416, E.sine], [24.4, 600, E.io2]]),
+  zoom: keys(t, [[0, 12.2], [T.born, 11.7, E.lin], [T.pull1, 10.6, E.io2], [6.0, 2.62, E.io4], [T.pull2, 2.5, E.lin], [10.2, 0.92, E.io4], [T.seat, 0.84, E.lin], [13.1, 3.3, E.io4], [T.tip, 3.05, E.lin], [17.2, 0.8, E.io4], [17.5, 0.803, E.lin], [18.7, 1.16, E.io2], [T.rush, 1.2, E.lin], [24.4, 1.62, E.io2]]),
   pitch: keys(t, [[0, 0], [T.pull2, 0], [10.2, 34], [T.seat, 36, E.lin], [13.1, 0, E.io4], [T.tip, 0], [17.3, 79, E.io3], [24.4, 84, E.io2]]),
   yaw: keys(t, [[0, 0], [T.pull1, 0], [6.0, 5], [T.pull2, 7, E.lin], [10.2, 40], [T.seat, 43, E.lin], [13.1, 4, E.io4], [T.tip, 3], [17.3, 0]]),
   roll: keys(t, [[0, 0], [T.pull2, 0], [10.2, -14], [T.seat, -15, E.lin], [13.1, 0, E.io4]]),
@@ -107,7 +107,7 @@ function Lamp({ t, night, macro }: { t: number; night: number; macro: boolean })
     <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen', opacity: night * 0.32, background: 'radial-gradient(ellipse 46% 52% at 60% 30%, #ffb347 0%, transparent 100%)' }} /></>;
 }
 function Count({ t }: { t: number }) {
-  const o = win(t, 8.0, T.seat + 0.35, 0.5, 0.35); if (o <= 0) return null; const v = Math.round(lerp(0, 863, E.out3(prog(t, 8.2, 1.9))));
+  const o = win(t, 8.85, T.seat + 0.35, 0.4, 0.35); if (o <= 0) return null; const v = Math.round(lerp(0, 863, E.out3(prog(t, 8.9, 1.6))));
   return <div style={{ position: 'absolute', left: 1130, top: 92, opacity: o, transform: `translateY(${(1 - o) * 30}px)`, color: INK, textAlign: 'right', width: 640 }}><div style={{ font: '780 190px/0.9 "Inter Big"', letterSpacing: '-0.055em', fontVariantNumeric: 'tabular-nums' }}>{v}</div><div style={{ font: '520 34px/1.3 Inter', color: '#475569', marginTop: 10, letterSpacing: '-0.015em' }}>grades in one class record</div></div>;
 }
 function Clock({ t }: { t: number }) {

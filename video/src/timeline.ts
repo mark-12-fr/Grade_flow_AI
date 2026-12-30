@@ -10,7 +10,7 @@ export const T = {
   // 4. Undo, and another way
   ctrl: 30.0, z: 30.25, rewind: 30.5, fold: 32.1, splash: 32.5, amber: 34.0, page: 35.0, drop: 36.0,
   // 5. It reads the file
-  read: 36.3, words: 38.0, wordsEnd: 42.4, hundred: 44.0,
+  read: 36.3, words: 38.0, wordsEnd: 43.0, hundred: 44.0,
   // 6. The flight
   burst: 46.0, land: 54.0,
   // 7 and 8. The real SF9, observed values, the missing beat
@@ -39,7 +39,7 @@ export const SCRIPT: Line[] = [
   { at: 32.2, dur: 2.2, text: 'So her teacher tried GradeFlow AI.', cell: 'A1' },
   { at: 34.9, dur: 1.6, text: 'One file. One drop.', cell: 'A1' },
   { at: 37.0, dur: 4.0, text: 'It read our messy little headers, and knew what every one of them meant.', cell: 'F6' },
-  { at: 42.5, dur: 2.8, text: 'Then we moved. All of us. At once.', cell: 'F21' },
+  { at: 43.3, dur: 2.5, text: 'Then we moved. All of us. At once.', cell: 'F21' },
   { at: 54.4, dur: 2.5, text: 'I landed right here. Still a 91.', say: 'I landed right here. Still a ninety-one.', cell: 'AA9' },
   { at: 58.2, dur: 3.5, text: 'Observed values. Drafted in seconds, for her teacher to check.', cell: 'M51:P69' },
   { at: 66.1, dur: 2.2, text: 'Hear that gap? One of us is missing.', cell: 'AC11' },

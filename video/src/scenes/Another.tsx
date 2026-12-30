@@ -7,7 +7,7 @@ import { clamp, E, keys, kick, lerp, noise, prog, spring, win } from '../lib/mat
 import { nod } from '../lib/act';
 import { T } from '../timeline';
 import { useFilm } from '../lib/film';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 const FILE = 'Grade 12 HUMSS-A.xlsx';
 /** The G of GradeFlow, drawn the way the app draws it when it opens. */
@@ -41,7 +41,7 @@ function FileCard({ t }: { t: number }) {
 }
 
 /** What the server says while it reads the file, at the app's own percentages. */
-const percent = (t: number) => Math.round(keys(t, [[T.read, 0], [36.9, 25, E.out2], [37.5, 31, E.lin], [38.0, 47, E.io2], [T.wordsEnd, 58, E.lin], [43.3, 76, E.io2], [43.7, 96, E.io2], [T.hundred, 100, E.out2]]));
+const percent = (t: number) => Math.round(keys(t, [[T.read, 0], [36.9, 25, E.out2], [37.5, 31, E.lin], [38.0, 47, E.io2], [T.wordsEnd, 58, E.lin], [43.35, 74, E.io2], [43.75, 96, E.io2], [T.hundred, 100, E.out2]]));
 const readingPatch = (t: number) => (r: Root) => {
   const p = percent(t); const label = p < 25 ? 'Uploading your file' : p < 40 ? 'Reading the sheet' : p < 90 ? 'Finding the learners and subjects' : p < 100 ? 'Copying the grades into the report cards' : 'Done';
   const stage = p >= 100 ? 4 : [0, 25, 40, 90].filter((s) => p >= s).length - 1; const card = $(r, '.reading'); if (!card) return;
@@ -95,14 +95,14 @@ void RECORD;
 let ruler: CanvasRenderingContext2D | null = null; const widths = new Map<string, number>();
 /** Width of a piece of text set in 1px type. */
 const em = (s: string) => { if (!s) return 0; if (!widths.has(s)) { ruler ??= document.createElement('canvas').getContext('2d')!; ruler.font = '760 100px "Inter Big"'; widths.set(s, ruler.measureText(s).width / 100 - s.length * 0.035); } return widths.get(s)!; };
-const STEP = 0.9; export const wordAt = (i: number) => T.words + i * STEP;
+const STEP = 1; export const wordAt = (i: number) => T.words + i * STEP;
 function Header({ words, p, size }: { words: Word[]; p: number; size: number }) {
   return <span style={{ display: 'inline-flex', whiteSpace: 'pre', font: `760 ${size}px/1.2 "Inter Big"`, fontVariationSettings: '"opsz" 32', letterSpacing: '-0.035em', color: '#0f172a' }}>{words.map(([a, b], i) => <span key={i} style={{ display: 'inline-flex' }}>
     {i > 0 && <span style={{ width: size * 0.24 * p }} />}<span style={{ color: '#c26a06' }}>{a}</span><span style={{ width: em(b) * size * p, overflow: 'hidden', opacity: clamp(p * 1.6 - 0.4) }}>{b}</span></span>)}</span>;
 }
 function Words({ t }: { t: number }) {
-  const o = win(t, T.words - 0.3, T.wordsEnd + 0.55, 0.3, 0.4), list = E.io3(prog(t, wordAt(HEADERS.length) - 0.02, 0.45)); const now = Math.min(HEADERS.length - 1, Math.floor((t - T.words) / STEP));
-  return <div style={{ position: 'absolute', inset: 0, opacity: o, background: '#f1f5fc' }}>
+  const wide = Math.min(E.io3(prog(t, T.words - 0.34, 0.34)), 1 - E.io3(prog(t, T.wordsEnd, 0.34))), o = Math.min(prog(t, T.words - 0.34, 0.1), 1 - prog(t, T.wordsEnd + 0.24, 0.12)), list = E.out3(prog(t, wordAt(HEADERS.length) - 0.02, 0.3)), leave = E.in2(prog(t, wordAt(HEADERS.length) - 0.2, 0.19)); const now = Math.min(HEADERS.length - 1, Math.floor((t - T.words) / STEP));
+  return <div style={{ position: 'absolute', inset: 0, opacity: o, background: '#f1f5fc', clipPath: wide < 1 ? `inset(${lerp(222, 0, wide)}px ${lerp(272, 0, wide)}px ${lerp(326, 0, wide)}px ${lerp(206, 0, wide)}px round ${lerp(34, 0, wide)}px)` : undefined }}>
     {/* Behind: the app's own list of which column went where. */}
     <div style={{ position: 'absolute', inset: 0, opacity: 0.62 * (1 - list * 0.8) }}><Stage cam={{ x: 830, y: 620 + (t - T.words) * 150, zoom: 1.75, pitch: 38, yaw: -10, roll: 5, eye: 1500, lens: 22 }}><Prop w={1440} h={2769}><AppScreen name="verification" h={2769} prepare={(r) => { $$(r, '.ai-notes .table-scroll').forEach((e) => { e.style.maxHeight = 'none'; e.style.overflow = 'visible'; }); $$(r, '.sidebar,.topbar').forEach((e) => { e.style.display = 'none'; }); }} /></Prop></Stage></div>
     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 75% 60% at 50% 46%, rgba(241,245,252,.94) 30%, rgba(241,245,252,.25) 100%)' }} />
@@ -110,13 +110,13 @@ function Words({ t }: { t: number }) {
       const a = wordAt(i); if (t < a - 0.12) return null; const p = E.io4(prog(t, a + 0.17, 0.4)); const total = h.words.reduce((s, [x, y], k) => s + em(x) + em(y) + (k ? 0.24 : 0), 0); const big = Math.min(128, 1560 / total); const size = lerp(212, big, p);
       const up = Math.max(0, now - i) + (i < now ? 0 : 0); const slide = i < HEADERS.length - 1 ? E.io4(prog(t, wordAt(i + 1) - 0.1, 0.36)) + (i < HEADERS.length - 2 ? E.io4(prog(t, wordAt(i + 2) - 0.1, 0.36)) : 0) + (i < HEADERS.length - 3 ? E.io4(prog(t, wordAt(i + 3) - 0.1, 0.36)) : 0) : 0; void up;
       const pop = spring(t, a - 0.08, 3, 0.5); const k = 1 - 0.42 * clamp(slide) - 0.06 * Math.max(0, slide - 1);
-      return <div key={h.short} style={{ position: 'absolute', left: 960, top: 470, transform: `translate(-50%,-50%) translateY(${-clamp(slide) * 168 - Math.max(0, slide - 1) * 92}px) scale(${k * lerp(0.7, 1, pop)})`, opacity: clamp(pop * 2) * (1 - clamp(slide) * 0.5) * (1 - list) }}>
+      return <div key={h.short} style={{ position: 'absolute', left: 960, top: 470, transform: `translate(-50%,-50%) translateY(${-clamp(slide) * 168 - Math.max(0, slide - 1) * 92}px) scale(${k * lerp(0.7, 1, pop) * (1 - 0.06 * leave)})`, opacity: clamp(pop * 2) * (1 - clamp(slide) * 0.5) * (1 - leave) }}>
         <div style={{ padding: '18px 46px 24px', background: '#fff', borderRadius: 10, boxShadow: `inset 0 0 0 4px ${slide > 0.4 ? '#cbd8ec' : '#2563eb'}, 0 26px 60px rgba(30,58,110,${0.2 * (1 - clamp(slide))})` }}><Header words={h.words} p={p} size={size} /></div>
       </div>;
     })}
-    {list > 0 && <div style={{ position: 'absolute', left: 116, right: 40, top: 96, opacity: list }}>
-      <div style={{ font: '760 74px/1 "Inter Big"', letterSpacing: '-0.045em', color: '#0f172a', marginBottom: 34 }}>81 columns, all understood</div>
-      <div style={{ display: 'grid', gridTemplateRows: 'repeat(9, 74px)', gridAutoFlow: 'column', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', columnGap: 20 }}>{ALL.map(([a, b], i) => { const q = E.out3(prog(t, wordAt(HEADERS.length) + 0.05 + (i % 9) * 0.03 + Math.floor(i / 9) * 0.05, 0.32)); return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 16, opacity: q, transform: `translateX(${(1 - q) * 40}px)`, font: '560 25px/1 Inter', letterSpacing: '-0.015em', color: '#0f172a', whiteSpace: 'nowrap' }}><span style={{ minWidth: 216, textAlign: 'right', color: '#b45309', fontWeight: 700 }}>{a}</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg><span>{b}</span></div>; })}</div>
+    {list > 0 && <div style={{ position: 'absolute', left: 78, right: 40, top: 92, opacity: list }}>
+      <div style={{ font: '760 78px/1 "Inter Big"', letterSpacing: '-0.045em', color: '#0f172a', marginBottom: 36 }}>81 columns, all understood</div>
+      <div style={{ display: 'flex', gap: 62 }}>{[0, 1].map((half) => <div key={half} style={{ display: 'grid', gridTemplateColumns: 'max-content 24px max-content', gridAutoRows: 74, columnGap: 15, alignItems: 'center', font: '560 24px/1 Inter', letterSpacing: '-0.018em', color: '#0f172a', whiteSpace: 'nowrap' }}>{ALL.slice(half * 9, half * 9 + 9).map(([a, b], i) => { const q = E.out3(prog(t, wordAt(HEADERS.length) + 0.03 + i * 0.03 + half * 0.06, 0.3)); const st = { opacity: q, transform: `translateX(${(1 - q) * 46}px)` }; return <Fragment key={i}><span style={{ ...st, textAlign: 'right', color: '#b45309', fontWeight: 700 }}>{a}</span><svg style={st} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg><span style={st}>{b}</span></Fragment>; })}</div>)}</div>
     </div>}
   </div>;
 }

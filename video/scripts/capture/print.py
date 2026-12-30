@@ -10,7 +10,7 @@ rng = np.random.default_rng(91)
 def pdf(dpi, out, box=None):
     args = ["pdftoppm", "-r", str(dpi), "-png", "-singlefile"]
     if box: x, y, w, h = [round(v * dpi / 72) for v in box]; args += ["-x", str(x), "-y", str(y), "-W", str(w), "-H", str(h)]
-    subprocess.run(args + [str(PDF), "/tmp/print"], check=True); im = Image.open("/tmp/print.png").convert("RGB"); im.save(TEX / out, quality=90); print(out, im.size)
+    tmp = V / "out" / "page"; tmp.parent.mkdir(exist_ok=True); subprocess.run(args + [str(PDF), str(tmp)], check=True); im = Image.open(f"{tmp}.png").convert("RGB"); im.save(TEX / out, quality=90); print(out, im.size)
 
 pdf(4096 / 792 * 72, "print.jpg")
 pdf(4096 / 232 * 72, "print-detail.jpg", (560, 60, 232, 140))  # the corner with 91, for the close-up

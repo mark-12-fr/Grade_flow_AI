@@ -1,7 +1,6 @@
 // Films the real app as live HTML + CSS ("snapshots"), so every screen stays sharp at any zoom in the film.
 const fs = require('fs'); const path = require('path');
-const { open, signIn, DATA } = require('./lib.cjs');
-const OUT = '/home/user/Grade_flow_AI/video/src/captured';
+const { open, signIn, APP, DATA } = require('./lib.cjs'); const { OUT, WORK } = require('./paths.cjs');
 const VIEW = { width: 1440, height: 810 };
 
 /** Runs in the page: the app's own style rules that apply at this window size, with page-level selectors pointed at a wrapper. */
@@ -45,7 +44,7 @@ async function grabHtml() {
     const data = await page.evaluate(grabHtml);
     fs.writeFileSync(path.join(OUT, `${name}.html`), data.html);
     index[name] = { height: data.height, scrollY: data.scrollY, scrolls: data.scrolls };
-    await page.screenshot({ path: `${__dirname}/look/snap-${name}.png` });
+    await page.screenshot({ path: `${WORK}/look/snap-${name}.png` });
     console.log('snap', name, Math.round(data.html.length / 1024) + ' KB', 'page', data.height, 'scroll', data.scrollY);
   };
   const noToast = async () => { const b = page.locator('.toast .toast-close'); if (await b.isVisible().catch(() => false)) await b.click(); await page.waitForTimeout(450); };
@@ -61,13 +60,13 @@ async function grabHtml() {
   await page.waitForSelector('.reading'); await page.waitForTimeout(900); await snap('upload-reading');
   await page.waitForSelector('#file-info'); await page.waitForTimeout(500); await snap('upload-ready');
   const imported = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('gradeflow', 1); r.onsuccess = () => { const q = r.result.transaction('state').objectStore('state').getAll(); q.onsuccess = () => ok(q.result); }; }));
-  fs.writeFileSync(`${__dirname}/state-imported.json`, JSON.stringify(imported[0]));
+  fs.writeFileSync(`${WORK}/state-imported.json`, JSON.stringify(imported[0]));
   await noToast(); await page.unroute('**/api/import');
 
   // How the messy headers were read: the app's own mapping table.
-  await page.goto('http://localhost:3210/v4n9x2'); await page.waitForSelector('.ai-mapping-table'); await page.waitForTimeout(900); await page.evaluate(() => { document.querySelector('.ai-notes').open = true; }); await page.waitForTimeout(500); await snap('verification');
-  fs.writeFileSync(`${__dirname}/mapping.json`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.ai-mapping-table tbody tr')].map((r) => [...r.cells].map((c) => c.textContent)))));
-  await page.goto('http://localhost:3210/k8m2q7'); await page.waitForSelector('#file-info'); await page.waitForTimeout(700);
+  await page.goto(APP + '/v4n9x2'); await page.waitForSelector('.ai-mapping-table'); await page.waitForTimeout(900); await page.evaluate(() => { document.querySelector('.ai-notes').open = true; }); await page.waitForTimeout(500); await snap('verification');
+  fs.writeFileSync(`${WORK}/mapping.json`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.ai-mapping-table tbody tr')].map((r) => [...r.cells].map((c) => c.textContent)))));
+  await page.goto(APP + '/k8m2q7'); await page.waitForSelector('#file-info'); await page.waitForTimeout(700);
 
   // SF9: Maria Clara, before anything is drafted.
   await step(2); await page.fill('.sf10-search input', 'Maria'); await page.waitForTimeout(300); await page.fill('.sf10-search input', ''); await page.waitForTimeout(400);
@@ -94,7 +93,7 @@ async function grabHtml() {
   await page.click('.profile-card'); await page.waitForTimeout(6500); await snap('settings');
   await page.click('a[href="/h9j4y2"]'); await page.waitForTimeout(900); await snap('history');
   const full = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('gradeflow', 1); r.onsuccess = () => { const q = r.result.transaction('state').objectStore('state').getAll(); q.onsuccess = () => ok(q.result); }; }));
-  fs.writeFileSync(`${__dirname}/state-complete.json`, JSON.stringify(full[0]));
+  fs.writeFileSync(`${WORK}/state-complete.json`, JSON.stringify(full[0]));
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ view: VIEW, snaps: index }, null, 1));
   await browser.close();
 })();

@@ -1,6 +1,5 @@
 const { chromium } = require('playwright');
-const APP = 'http://localhost:3210';
-const DATA = '/home/user/Grade_flow_AI/video/data';
+const { APP, DATA, WORK } = require('./paths.cjs');
 async function open({ width = 1440, height = 900, dpr = 1, theme = 'light', splash = false } = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, acceptDownloads: true, locale: 'en-PH', timezoneId: 'Asia/Manila' });
@@ -18,4 +17,4 @@ async function uploadSf9(page, file) {
   await page.setInputFiles('#file-upload', file); await page.waitForSelector('#file-info', { timeout: 60000 });
 }
 const go = async (page, slug) => { await page.click(`a[href="/${slug}"]`); await page.waitForURL('**/' + slug); await page.waitForTimeout(700); };
-module.exports = { open, signIn, uploadSf9, go, APP, DATA };
+module.exports = { open, signIn, uploadSf9, go, APP, DATA, WORK };

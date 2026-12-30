@@ -1,4 +1,4 @@
-const { open, signIn, uploadSf9, DATA } = require('./lib.cjs'); const { snapper, noToast } = require('./shared.cjs'); const fs = require('fs');
+const { open, signIn, uploadSf9, DATA, WORK } = require('./lib.cjs'); const { snapper, noToast } = require('./shared.cjs'); const fs = require('fs');
 (async () => {
   const { browser, page } = await open({ width: 1440, height: 810 }); const snap = snapper(page);
   await signIn(page); await page.waitForTimeout(500); await noToast(page);
@@ -10,7 +10,7 @@ const { open, signIn, uploadSf9, DATA } = require('./lib.cjs'); const { snapper,
   await page.click('.sf10-check input'); await page.waitForTimeout(300); await snap('school-selected');
   const dl = page.waitForEvent('download', { timeout: 120000 });
   await page.click('.sf10-actions .btn:nth-of-type(1)'); await page.waitForFunction(() => /section [5-9] of/.test(document.querySelector('.sf10-actions').textContent), null, { timeout: 60000, polling: 20 }).catch(() => console.log('missed progress')); await snap('school-zipping');
-  const file = await dl; await file.saveAs(__dirname + '/school.zip'); console.log('zip', file.suggestedFilename()); await page.waitForTimeout(500); await snap('school-zipped'); await noToast(page);
+  const file = await dl; await file.saveAs(WORK + '/school.zip'); console.log('zip', file.suggestedFilename()); await page.waitForTimeout(500); await snap('school-zipped'); await noToast(page);
   await page.click('a[href="/m3b8k6"]'); await page.waitForTimeout(1200); await snap('school-ranking');
   await browser.close();
 })();

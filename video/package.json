@@ -6,7 +6,13 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "peek": "node scripts/peek.mjs",
+    "sound": "node scripts/cues.mjs && mkdir -p out/audio && cd audio && python3 score.py ../out/audio && python3 sfx.py ../out/audio && python3 mix.py ../out/audio ../out/mix.wav",
+    "voice": "cd audio && python3 voice.py ../out/voice.wav",
+    "sound:mix-voice": "cd audio && python3 mix.py ../out/audio ../out/mix.wav ../out/voice.wav",
+    "film": "node scripts/film.mjs",
+    "join": "node scripts/film.mjs --join"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

@@ -25,8 +25,8 @@ const fill = (k: number, n: number) => (c: Cells) => { const own = TEXTS[NAMES[k
 const camera = (t: number): Cam => ({
   x: keys(t, [[0, HOME.cx], [T.pull1, HOME.cx], [6.0, 402, E.io3], [T.pull2, 422, E.sine], [10.2, 1150, E.io3], [T.seat, 1270, E.lin], [13.1, 800, E.io4], [T.tip, 812, E.lin], [17.3, HOME.cx, E.io3], [T.rush, HOME.cx + 20, E.sine], [24.4, HOME.cx + 330, E.io2]]) + noise(t * 0.35, 1) * 2,
   y: keys(t, [[0, HOME.cy], [T.pull1, HOME.cy], [6.0, 588], [T.pull2, 580, E.sine], [10.2, 318], [T.seat, 318, E.lin], [13.1, 566, E.io4], [T.tip, 566], [17.3, 180], [24.4, 40, E.io2]]),
-  z: keys(t, [[0, 0], [T.tip, 0], [17.3, 196], [T.rush, 214, E.sine], [24.4, 600, E.io2]]),
-  zoom: keys(t, [[0, 12.2], [T.born, 11.7, E.lin], [T.pull1, 10.6, E.io2], [6.0, 2.62, E.io4], [T.pull2, 2.5, E.lin], [10.2, 0.92, E.io4], [T.seat, 0.84, E.lin], [13.1, 3.3, E.io4], [T.tip, 3.05, E.lin], [17.3, 0.83, E.io4], [T.rush, 0.87, E.lin], [24.4, 1.62, E.io2]]),
+  z: keys(t, [[0, 0], [T.tip, 0], [17.3, 252], [T.rush, 262, E.sine], [24.4, 600, E.io2]]),
+  zoom: keys(t, [[0, 12.2], [T.born, 11.7, E.lin], [T.pull1, 10.6, E.io2], [6.0, 2.62, E.io4], [T.pull2, 2.5, E.lin], [10.2, 0.92, E.io4], [T.seat, 0.84, E.lin], [13.1, 3.3, E.io4], [T.tip, 3.05, E.lin], [17.3, 0.8, E.io4], [T.rush, 0.83, E.lin], [24.4, 1.62, E.io2]]),
   pitch: keys(t, [[0, 0], [T.pull2, 0], [10.2, 34], [T.seat, 36, E.lin], [13.1, 0, E.io4], [T.tip, 0], [17.3, 79, E.io3], [24.4, 84, E.io2]]),
   yaw: keys(t, [[0, 0], [T.pull1, 0], [6.0, 5], [T.pull2, 7, E.lin], [10.2, 40], [T.seat, 43, E.lin], [13.1, 4, E.io4], [T.tip, 3], [17.3, 0]]),
   roll: keys(t, [[0, 0], [T.pull2, 0], [10.2, -14], [T.seat, -15, E.lin], [13.1, 0, E.io4]]),
@@ -111,7 +111,7 @@ function Count({ t }: { t: number }) {
   return <div style={{ position: 'absolute', left: 1130, top: 92, opacity: o, transform: `translateY(${(1 - o) * 30}px)`, color: INK, textAlign: 'right', width: 640 }}><div style={{ font: '780 190px/0.9 "Inter Big"', letterSpacing: '-0.055em', fontVariantNumeric: 'tabular-nums' }}>{v}</div><div style={{ font: '520 34px/1.3 Inter', color: '#475569', marginTop: 10, letterSpacing: '-0.015em' }}>grades in one class record</div></div>;
 }
 function Clock({ t }: { t: number }) {
-  const o = win(t, T.hand - 0.3, T.ctrl + 3, 0.5, 0.4); if (o <= 0) return null; const night = E.io2(prog(t, 19.8, 3.2));
+  const o = win(t, T.hand - 0.3, T.ctrl + 3, 0.5, 0.4) * (1 - win(t, T.close, 27.5, 0.3, 0.7)); if (o <= 0) return null; const night = E.io2(prog(t, 19.8, 3.2));
   const m = keys(t, [[T.hand, 17 * 60 + 32], [T.rush, 18 * 60 + 40, E.lin], [24.3, 23 * 60 + 57, E.io2], [T.wrong, 23 * 60 + 58, E.lin]]); const h = Math.floor(m / 60), k = handState(t).k;
   return <div style={{ position: 'absolute', right: 96, top: 74, textAlign: 'right', opacity: o, color: mix('#334155', '#ffd58a', night), fontVariantNumeric: 'tabular-nums' }}><div style={{ font: '640 64px/1 "Inter Big"', letterSpacing: '-0.04em' }}>{((h + 11) % 12) + 1}:{String(Math.floor(m % 60)).padStart(2, '0')} PM</div><div style={{ font: '520 26px/1.4 Inter', opacity: 0.75, marginTop: 6 }}>Report card {Math.min(k, 13) + 1} of 16</div></div>;
 }

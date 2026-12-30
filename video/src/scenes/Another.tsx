@@ -50,9 +50,9 @@ const readingPatch = (t: number) => (r: Root) => {
   const grow = spring(t, T.drop + 0.04, 2.6, 0.62); card.style.transformOrigin = '50% 0'; card.style.transform = `scale(${lerp(0.93, 1, grow)},${lerp(0.3, 1, grow)})`; card.style.opacity = String(prog(t, T.drop + 0.02, 0.14));
 };
 const cam = (t: number) => ({
-  x: keys(t, [[T.page, 560], [37.8, 546, E.io2], [43.0, 546], [45.0, 600, E.io3], [T.burst, 548, E.in3]]), y: keys(t, [[T.page, 330], [T.drop, 345, E.io2], [37.8, 418, E.io3], [44.0, 424, E.lin], [45.0, 440, E.io3], [T.burst, 360, E.in3]]),
-  zoom: keys(t, [[T.page, 1.62], [T.drop, 1.78, E.io2], [37.8, 2.7, E.io3], [44.0, 2.78, E.lin], [45.0, 1.72, E.io3], [T.burst, 3.1, E.in4]]), yaw: keys(t, [[T.page, -7], [T.drop, 0, E.io2], [44.2, 0], [45.0, 5, E.io2], [T.burst, 0, E.in2]]), pitch: keys(t, [[T.page, 9], [T.drop, 0, E.io2]]),
-  cy: keys(t, [[T.page, 520], [37.8, 500], [45.0, 470], [T.burst, 500]]), lens: 6
+  x: keys(t, [[T.page, 560], [37.8, 546, E.io2], [43.0, 546], [44.95, 720, E.io3], [45.25, 720], [T.burst, 548, E.in3]]), y: keys(t, [[T.page, 330], [T.drop, 345, E.io2], [37.8, 418, E.io3], [44.0, 424, E.lin], [44.95, 436, E.io3], [45.25, 434], [T.burst, 356, E.in3]]),
+  zoom: keys(t, [[T.page, 1.62], [T.drop, 1.78, E.io2], [37.8, 2.7, E.io3], [44.0, 2.78, E.lin], [44.95, 1.27, E.io3], [45.25, 1.28, E.lin], [T.burst, 3.3, E.in3]]), yaw: keys(t, [[T.page, -7], [T.drop, 0, E.io2]]), pitch: keys(t, [[T.page, 9], [T.drop, 0, E.io2]]),
+  cy: keys(t, [[T.page, 520], [37.8, 500], [44.95, 478], [T.burst, 500]]), lens: 6
 });
 
 export function Another({ t, world }: { t: number; world: ReactNode }) {
@@ -104,7 +104,7 @@ function Words({ t }: { t: number }) {
   const o = win(t, T.words - 0.3, T.wordsEnd + 0.55, 0.3, 0.4), list = E.io3(prog(t, wordAt(HEADERS.length) - 0.02, 0.45)); const now = Math.min(HEADERS.length - 1, Math.floor((t - T.words) / STEP));
   return <div style={{ position: 'absolute', inset: 0, opacity: o, background: '#f1f5fc' }}>
     {/* Behind: the app's own list of which column went where. */}
-    <div style={{ position: 'absolute', inset: 0, opacity: 0.42 * (1 - list * 0.75) }}><Stage cam={{ x: 830, y: 620 + (t - T.words) * 150, zoom: 1.75, pitch: 38, yaw: -10, roll: 5, eye: 1500, lens: 22 }}><Prop w={1440} h={2769}><AppScreen name="verification" h={2769} prepare={(r) => { $$(r, '.ai-notes .table-scroll').forEach((e) => { e.style.maxHeight = 'none'; e.style.overflow = 'visible'; }); $$(r, '.sidebar,.topbar').forEach((e) => { e.style.display = 'none'; }); }} /></Prop></Stage></div>
+    <div style={{ position: 'absolute', inset: 0, opacity: 0.62 * (1 - list * 0.8) }}><Stage cam={{ x: 830, y: 620 + (t - T.words) * 150, zoom: 1.75, pitch: 38, yaw: -10, roll: 5, eye: 1500, lens: 22 }}><Prop w={1440} h={2769}><AppScreen name="verification" h={2769} prepare={(r) => { $$(r, '.ai-notes .table-scroll').forEach((e) => { e.style.maxHeight = 'none'; e.style.overflow = 'visible'; }); $$(r, '.sidebar,.topbar').forEach((e) => { e.style.display = 'none'; }); }} /></Prop></Stage></div>
     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 75% 60% at 50% 46%, rgba(241,245,252,.94) 30%, rgba(241,245,252,.25) 100%)' }} />
     {HEADERS.map((h, i) => {
       const a = wordAt(i); if (t < a - 0.12) return null; const p = E.io4(prog(t, a + 0.17, 0.4)); const total = h.words.reduce((s, [x, y], k) => s + em(x) + em(y) + (k ? 0.24 : 0), 0); const big = Math.min(128, 1560 / total); const size = lerp(212, big, p);
@@ -114,9 +114,9 @@ function Words({ t }: { t: number }) {
         <div style={{ padding: '18px 46px 24px', background: '#fff', borderRadius: 10, boxShadow: `inset 0 0 0 4px ${slide > 0.4 ? '#cbd8ec' : '#2563eb'}, 0 26px 60px rgba(30,58,110,${0.2 * (1 - clamp(slide))})` }}><Header words={h.words} p={p} size={size} /></div>
       </div>;
     })}
-    {list > 0 && <div style={{ position: 'absolute', left: 150, right: 130, top: 96, opacity: list }}>
+    {list > 0 && <div style={{ position: 'absolute', left: 116, right: 40, top: 96, opacity: list }}>
       <div style={{ font: '760 74px/1 "Inter Big"', letterSpacing: '-0.045em', color: '#0f172a', marginBottom: 34 }}>81 columns, all understood</div>
-      <div style={{ display: 'grid', gridTemplateRows: 'repeat(9, 74px)', gridAutoFlow: 'column', gridTemplateColumns: '1fr 1fr', columnGap: 60 }}>{ALL.map(([a, b], i) => { const q = E.out3(prog(t, wordAt(HEADERS.length) + 0.05 + (i % 9) * 0.03 + Math.floor(i / 9) * 0.05, 0.32)); return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 16, opacity: q, transform: `translateX(${(1 - q) * 40}px)`, font: '560 25px/1 Inter', letterSpacing: '-0.015em', color: '#0f172a', whiteSpace: 'nowrap' }}><span style={{ minWidth: 216, textAlign: 'right', color: '#b45309', fontWeight: 700 }}>{a}</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg><span>{b}</span></div>; })}</div>
+      <div style={{ display: 'grid', gridTemplateRows: 'repeat(9, 74px)', gridAutoFlow: 'column', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', columnGap: 20 }}>{ALL.map(([a, b], i) => { const q = E.out3(prog(t, wordAt(HEADERS.length) + 0.05 + (i % 9) * 0.03 + Math.floor(i / 9) * 0.05, 0.32)); return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 16, opacity: q, transform: `translateX(${(1 - q) * 40}px)`, font: '560 25px/1 Inter', letterSpacing: '-0.015em', color: '#0f172a', whiteSpace: 'nowrap' }}><span style={{ minWidth: 216, textAlign: 'right', color: '#b45309', fontWeight: 700 }}>{a}</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg><span>{b}</span></div>; })}</div>
     </div>}
   </div>;
 }

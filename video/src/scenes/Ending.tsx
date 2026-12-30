@@ -73,7 +73,7 @@ export function Sting({ t }: { t: number }) {
       <Prop x={NEXT.x} y={NEXT.y} w={NEXT.w} h={NEXT.h} origin="50% 100%">{t < T.lastBorn ? <>
         <svg width={NEXT.w} height={NEXT.h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}><rect width={NEXT.w} height={NEXT.h} fill="#0f1a2e" stroke="#2fbf71" strokeWidth={hair * 3.2} /><rect x={NEXT.w - hair * 5} y={NEXT.h - hair * 5} width={hair * 10} height={hair * 10} fill="#2fbf71" stroke="#0b1220" strokeWidth={hair * 1.6} /></svg>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', font: `750 ${NEXT.h * 0.74}px/1 "Inter Big"`, letterSpacing: '-0.035em', color: '#eaf1fb', transform: `scale(${1 + pop * 0.14})` }}>{s}<span style={{ width: hair * 3, height: NEXT.h * 0.66, marginLeft: s ? hair * 6 : 0, background: '#2fbf71', opacity: t > T.last8a || Math.floor((t - T.cut) * 2.2) % 2 === 0 ? 1 : 0 }} /></div>
-      </> : <Tile text="88" color="#7fb4ff" w={NEXT.w} h={NEXT.h} life={clamp(born * 1.4)} lift={NEXT.h * (born * 0.16 + n.hop * 2.4 + yes * 0.5 + Math.max(0, kick(t, 112.8, 1.6, 4)) * 0.35)} turn={n.turn - 5 * look} sx={(0.86 + 0.14 * born) * n.sx} sy={(1.16 - 0.16 * born) * n.sy} />}</Prop>
+      </> : <Tile text="88" color="#7fb4ff" w={NEXT.w} h={NEXT.h} life={clamp(0.45 + born * 1.2)} lift={NEXT.h * (born * 0.16 + n.hop * 2.4 + yes * 0.5 + Math.max(0, kick(t, 112.8, 1.6, 4)) * 0.35)} turn={n.turn - 5 * look} sx={(0.86 + 0.14 * born) * n.sx} sy={(1.16 - 0.16 * born) * n.sy} />}</Prop>
     </Stage>
     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 46%, transparent 34%, rgba(4,8,18,.82) 100%)' }} />
   </div>;

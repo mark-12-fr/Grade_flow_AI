@@ -6,7 +6,7 @@ import { Another } from './scenes/Another';
 import { Flight } from './scenes/Flight';
 import { Inside } from './scenes/Inside';
 import { Record } from './scenes/Record';
-import { Montage } from './scenes/Montage';
+import { Dawn, Montage } from './scenes/Montage';
 import { CardDay } from './scenes/CardDay';
 import { Logo, Sting, UndoKeys } from './scenes/Ending';
 import { E, lerp, prog } from './lib/math';
@@ -20,7 +20,8 @@ function Scenes({ quality }: { quality: number }) {
     {t >= T.land - 0.02 && t < T.sf10 && <Inside t={t} />}
     {t >= T.sf10 && t < T.ranked && <Record t={t} />}
     {t >= T.ranked && t < T.dark && <Montage t={t} />}
-    {t >= T.dark && t < T.logo && <div style={{ position: 'absolute', inset: 0, filter: t > T.morph + 0.1 ? `blur(${E.in2(prog(t, T.morph + 0.1, 0.8)) * 16}px)` : undefined }}><CardDay t={t} quality={quality} /></div>}
+    {t >= T.dark && t < T.morning + 0.8 && <Dawn t={t} />}
+    {t >= T.morning && t < T.logo && <div style={{ position: 'absolute', inset: 0, filter: t > T.morph + 0.1 ? `blur(${E.in2(prog(t, T.morph + 0.1, 0.8)) * 16}px)` : undefined }}><CardDay t={t} quality={quality} /></div>}
     {t < T.fold + 0.4 && <UndoKeys t={t} />}
     {t >= T.morph && t < T.cut && <Logo t={t} />}
     {t >= T.burst && t < T.land && <Flight t={t} quality={quality} />}
@@ -30,4 +31,4 @@ function Scenes({ quality }: { quality: number }) {
   </AbsoluteFill>;
 }
 /** `samples`: exposures per frame for the HTML scenes. `quality`: exposures per frame inside the 3D scenes. */
-export function Film({ samples, quality }: { samples: number; quality: number }) { const ready = useFonts(); return ready ? <FilmClock samples={samples}><Scenes quality={quality} /></FilmClock> : null; }
+export function Film({ samples, quality, phases = 1 }: { samples: number; quality: number; phases?: number }) { const ready = useFonts(); return ready ? <FilmClock samples={samples} phases={phases}><Scenes quality={quality} /></FilmClock> : null; }

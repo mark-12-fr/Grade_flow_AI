@@ -55,7 +55,7 @@ export function World({ t }: { t: number }) {
         {!macro && <Stage cam={cam}>
           <Prop w={SHEET_W} h={SHEET_H} near={t > 9 && t < 13 ? 1.6 : t > 16 ? 2 : 1}>
             {t < 7.8 && <Sheet day={0} hair={hair} ink={0} />}
-            {t > T.pull1 - 0.1 && <Sheet day={1} hair={hair} reveal={{ x: HOME.cx, y: HOME.cy, r: lit, soft: 60 + lit * 0.35 }} />}
+            {t > T.pull1 - 0.1 && <Sheet day={1} hair={hair} reveal={{ x: HOME.cx, y: HOME.cy, r: lit, soft: Math.min(lit * 3, 60 + lit * 0.35) }} />}
             <Marks t={t} zoom={cam.zoom} />
           </Prop>
           {/* The blank form: her report card. */}
@@ -68,7 +68,7 @@ export function World({ t }: { t: number }) {
           {t > T.hand - 0.05 && t < 20.4 && HOPS.map((h) => h(t))}
           {/* 91 */}
           <Prop x={tx} y={ty} z={tz} w={HOME.w} h={HOME.h} origin="50% 100%" turn={`rotateX(${-90 * stand}deg) scale(${lerp(1, goal.w / HOME.w, leap)})`}>
-            {t < T.born ? <Typing t={t} hair={hair} /> : <Tile w={HOME.w} h={HOME.h} life={clamp(born * 1.4)} lift={HOME.h * (born * 0.16 + n.hop * 2.2 + Math.max(0, kick(t, 2.35, 1.6, 4)) * 0.35 + Math.max(0, kick(t, 16.0, 1.2, 3)) * 0.8)} turn={n.turn + look - 5 * kick(t, 3.1, 1.4, 4)} sx={(0.86 + 0.14 * born) * n.sx * (1 + proud * 0.16)} sy={(1.16 - 0.16 * born) * n.sy * (1 + proud * 0.16)} />}
+            {t < T.born ? <Typing t={t} hair={hair} /> : <Tile w={HOME.w} h={HOME.h} life={clamp(0.45 + born * 1.2)} lift={HOME.h * (born * 0.16 + n.hop * 2.2 + Math.max(0, kick(t, 2.35, 1.6, 4)) * 0.35 + Math.max(0, kick(t, 16.0, 1.2, 3)) * 0.8)} turn={n.turn + look - 5 * kick(t, 3.1, 1.4, 4)} sx={(0.86 + 0.14 * born) * n.sx * (1 + proud * 0.16)} sy={(1.16 - 0.16 * born) * n.sy * (1 + proud * 0.16)} />}
           </Prop>
         </Stage>}
         {macro && <Wrong t={t} />}
@@ -111,7 +111,7 @@ function Count({ t }: { t: number }) {
   return <div style={{ position: 'absolute', left: 1130, top: 92, opacity: o, transform: `translateY(${(1 - o) * 30}px)`, color: INK, textAlign: 'right', width: 640 }}><div style={{ font: '780 190px/0.9 "Inter Big"', letterSpacing: '-0.055em', fontVariantNumeric: 'tabular-nums' }}>{v}</div><div style={{ font: '520 34px/1.3 Inter', color: '#475569', marginTop: 10, letterSpacing: '-0.015em' }}>grades in one class record</div></div>;
 }
 function Clock({ t }: { t: number }) {
-  const o = win(t, T.hand - 0.3, T.ctrl + 3, 0.5, 0.4) * (1 - win(t, T.close, 27.5, 0.3, 0.7)); if (o <= 0) return null; const night = E.io2(prog(t, 19.8, 3.2));
+  const o = win(t, T.hand - 0.3, T.ctrl + 3, 0.5, 0.4) * (1 - win(t, T.close, 29.4, 0.3, 0.55)); if (o <= 0) return null; const night = E.io2(prog(t, 19.8, 3.2));
   const m = keys(t, [[T.hand, 17 * 60 + 32], [T.rush, 18 * 60 + 40, E.lin], [24.3, 23 * 60 + 57, E.io2], [T.wrong, 23 * 60 + 58, E.lin]]); const h = Math.floor(m / 60), k = handState(t).k;
   return <div style={{ position: 'absolute', right: 96, top: 74, textAlign: 'right', opacity: o, color: mix('#334155', '#ffd58a', night), fontVariantNumeric: 'tabular-nums' }}><div style={{ font: '640 64px/1 "Inter Big"', letterSpacing: '-0.04em' }}>{((h + 11) % 12) + 1}:{String(Math.floor(m % 60)).padStart(2, '0')} PM</div><div style={{ font: '520 26px/1.4 Inter', opacity: 0.75, marginTop: 6 }}>Report card {Math.min(k, 13) + 1} of 16</div></div>;
 }

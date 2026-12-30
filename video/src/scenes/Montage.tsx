@@ -3,7 +3,7 @@ import { AppScreen, $, $$, type Root } from '../lib/AppScreen';
 import { Cursor, cursorAt } from '../lib/Cursor';
 import { Prop, Stage } from '../lib/Stage';
 import { ui } from '../captured';
-import { clamp, E, hash, keys, kick, lerp, prog, spring, win } from '../lib/math';
+import { clamp, E, hash, keys, kick, lerp, mix, prog, spring, win } from '../lib/math';
 import { T } from '../timeline';
 
 const Window = ({ children, dark = 0 }: { children: React.ReactNode; dark?: number }) => <div style={{ borderRadius: 12, overflow: 'hidden', boxShadow: `0 40px 120px rgba(15,23,42,${0.28 + dark * 0.4})` }}>{children}</div>;
@@ -48,15 +48,27 @@ function Night({ t }: { t: number }) {
   const c = cursorAt(t, [{ at: a, x: 1180, y: 190 }, { at: press - 0.04, x: moon.cx, y: moon.cy }, { at: press + 0.6, x: moon.cx + 6, y: moon.cy + 10 }]);
   return <><div style={{ position: 'absolute', inset: 0, background: '#070c17', opacity: E.io2(prog(t, press, 0.7)) }} />
     <Stage cam={{ x: keys(t, [[a, 1010], [press, 1030, E.lin], [press + 0.95, 720, E.io3]]), y: keys(t, [[a, 210], [press, 200], [press + 0.95, 405, E.io3]]), zoom: keys(t, [[a, 2.0], [press, 2.12, E.lin], [press + 0.95, 1.12, E.io3], [T.dark, 1.02, E.lin]]), eye: 1700, cy: 470 }}>
-      <Prop w={1440} h={810} origin="50% 100%" turn={`rotateX(${-89.5 * shut}deg)`}><div style={{ boxShadow: `0 0 0 14px #0f1623, 0 0 0 16px #2a3550, 0 0 ${160 * (1 - shut)}px rgba(96,165,250,${0.28 * prog(t, press, 0.7)})`, borderRadius: 12, position: 'relative' }}>
+      <Prop w={1440} h={810} origin="50% 100%" turn={`rotateX(${-89.5 * shut}deg)`} style={{ opacity: 1 - prog(t, a + 2.68, 0.22) }}><div style={{ boxShadow: `0 0 0 14px #0f1623, 0 0 0 16px #2a3550, 0 0 ${160 * (1 - shut)}px rgba(96,165,250,${0.28 * prog(t, press, 0.7)})`, borderRadius: 12, position: 'relative' }}>
         <AppScreen name="sf9-fixed" style={{ borderRadius: 12 }} />
         <div style={{ position: 'absolute', inset: 0, clipPath: `circle(${r}px at ${moon.cx}px ${moon.cy}px)`, borderRadius: 12, overflow: 'hidden' }}><AppScreen name="sf9-fixed" dark /></div>
         <div style={{ position: 'absolute', inset: 0, borderRadius: 12, background: '#02050b', opacity: E.io2(prog(t, a + 1.55, 1.0)) * 0.75 }} />
       </div></Prop>
       {t < press + 0.8 && <Prop w={1440} h={810}><Cursor t={t} x={c.x} y={c.y} clicks={[press]} size={20} opacity={1 - prog(t, press + 0.4, 0.3)} /></Prop>}
     </Stage>
-    <div style={{ position: 'absolute', right: 96, top: 74, textAlign: 'right', color: '#cfe0ff', opacity: win(t, press + 0.55, T.dark, 0.4, 0.5), font: '640 64px/1 "Inter Big"', letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>9:47 PM</div>
+    <Hour t={t} />
   </>;
+}
+/** The clock of that night: 9:47 PM, and then the hours nobody had to work. */
+function Hour({ t }: { t: number }) {
+  const m = Math.round(lerp(21 * 60 + 47, 30 * 60 + 30, E.io2(prog(t, 86.95, 1.2)))), h = Math.floor(m / 60) % 24;
+  return <div style={{ position: 'absolute', right: 96, top: 74, textAlign: 'right', color: mix('#cfe0ff', '#fff1d6', E.io2(prog(t, 87.2, 0.9))), opacity: win(t, T.night + 0.91, 88.75, 0.4, 0.4), font: '640 64px/1 "Inter Big"', letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>{((h + 11) % 12) + 1}:{String(m % 60).padStart(2, '0')} {h < 12 ? 'AM' : 'PM'}</div>;
+}
+/** One second of sleep: the sky turns while the clock runs. The printer wakes up in this light. */
+export function Dawn({ t }: { t: number }) {
+  const p = prog(t, T.dark, 1.5), up = E.io2(p); const sky = (a: string, b: string, c: string) => (p < 0.5 ? mix(a, b, E.sine(p * 2)) : mix(b, c, E.sine(p * 2 - 1)));
+  return <><div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, ${sky('#070c17', '#141c3a', '#4c6394')} 0%, ${sky('#070c17', '#2b2b56', '#8b93b8')} 46%, ${sky('#070c17', '#6b4560', '#f0b98a')} 82%, ${sky('#070c17', '#a85d4e', '#ffd9a0')} 100%)` }} />
+    <div style={{ position: 'absolute', left: 960, top: lerp(1330, 980, up), width: 1500, height: 1500, transform: 'translate(-50%,-50%)', background: 'radial-gradient(circle, rgba(255,214,140,.95) 0%, rgba(255,170,84,.5) 18%, rgba(255,150,80,.16) 42%, rgba(255,150,80,0) 66%)', opacity: E.io2(prog(t, T.dark + 0.1, 1.0)) }} />
+    <Hour t={t} /></>;
 }
 export function Montage({ t }: { t: number }) {
   const s = t < T.zipped ? 0 : t < T.backed ? 1 : t < T.night ? 2 : 3; const at = [T.ranked, T.zipped, T.backed, T.night][s], bump = 1 + 0.035 * (1 - E.out4(prog(t, at, 0.4)));

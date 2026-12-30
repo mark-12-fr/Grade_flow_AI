@@ -6,21 +6,6 @@ from dsp import *
 from score import C, T, DUR, LOOP
 
 F, A, V = Track(DUR), Track(DUR), Track(DUR)  # effects, background, the numbers' own voices
-def nz(n, st=True): return rng.standard_normal((n, 2) if st else n)
-def ex(t, k, at=0.0): return np.where(t >= at, np.exp(-np.maximum(0, t - at) * k), 0)[:, None]
-def key(deep=1.0, hard=1.0):
-    t = tt(0.17); n = len(t); up = rng.uniform(0.07, 0.095); f = rng.uniform(190, 235) / deep
-    return hard * (bp(nz(n), 1900, 7800) * ex(t, 430) * 0.8 + bp(nz(n), 320 / deep, 1250 / deep) * ex(t, 120 / deep) * 1.3 + (np.sin(TAU * f * t) * 0.42)[:, None] * ex(t, 62 / deep) + bp(nz(n), 2600, 9000) * ex(t, 640, up) * 0.28)
-def tap(f=2600, w=0.8, k=300): t = tt(0.05); return bp(nz(len(t)), f / (1 + w), min(20000, f * (1 + w))) * ex(t, k)
-def click(): t = tt(0.14); return bp(nz(len(t)), 2400, 9500) * (ex(t, 900) + 0.6 * ex(t, 1100, 0.074)) + bp(nz(len(t)), 700, 1600) * ex(t, 420) * 0.7
-def pop(f=430, up=2.1, dur=0.1): t = tt(dur); fr = f * up ** np.minimum(1, t / (dur * 0.6)); return np.sin(TAU * np.cumsum(fr) / SR) * np.exp(-t * 30) * np.minimum(1, t / 0.002)
-def thud(f=72, dur=0.4, dirt=0.6): t = tt(dur); y = np.sin(TAU * np.cumsum(f * (1 + 0.8 * np.exp(-t * 45))) / SR) * np.exp(-t * 13); return (y[:, None] + lp(nz(len(t)), 420) * ex(t, 40) * dirt * 2.2)
-def stamp(f=95): t = tt(0.24); return thud(f, 0.24, 0.8) * 0.7 + bp(nz(len(t)), 500, 4200) * ex(t, 95) * 0.8
-def paper(dur=0.35, lo=1100, hi=8500, dens=60, at=0.35, seed=0):
-    g = np.random.default_rng(seed); n = int(dur * SR); t = np.arange(n) / SR; u = t / dur; e = np.where(u < at, (u / at) ** 1.3, np.maximum(0, 1 - (u - at) / (1 - at)) ** 1.6); body = bp(g.standard_normal((n, 2)), lo, hi) * 0.4; cr = np.zeros((n, 2)); k = max(3, int(dens * dur))
-    for p in g.integers(0, n, k): cr[p] += g.normal(0, 1, 2) * g.uniform(0.3, 1)
-    crack = bp(cr, 900, 9000) * 9; wob = 1 + 0.5 * np.interp(t, np.arange(0, dur + 0.03, 0.03), g.uniform(-1, 1, len(np.arange(0, dur + 0.03, 0.03)))); return (body * wob[:, None] + crack) * e[:, None]
-def swish(dur=0.4, lo=700, hi=5200, up=True, at=0.6, seed=0): return whoosh(dur, lo, hi, up, at, seed)
 def fx(s, at, g=-12, p=0.0): F.add(s, at, g, p)
 
 # 1 and 2: typed, born, and the light goes on
@@ -80,8 +65,6 @@ for h in C["groove"]:
 fx(whoosh(0.5, 240, 2600, False, 0.5, 29), 68.3, -15); fx(whoosh(0.55, 300, 3400, True, 0.7, 31), 70.22, -16); fx(click(), 70.5, -8); fx(key(), T["type8"], -9); fx(key(), T["type9"], -9); fx(key(1.45, 1.4), T["enter"] - 0.01, -6); fx(pop(330, 2.2, 0.13), T["enter"] + 0.03, -10); fx(pop(420, 1.6), 72.5, -20)
 # 9: for the record
 fx(whoosh(0.75, 200, 1900, False, 0.7, 32), 73.3, -13); fx(whoosh(1.5, 120, 1100, True, 0.45, 33), 74.05, -14); fx(whoosh(0.6, 200, 2200, True, 0.6, 34), 76.36, -15)
-def marker(d=0.6, f=2300, seed=0):
-    t = tt(d); u = t / d; g = np.random.default_rng(seed); e = np.minimum(1, t / 0.03) * np.minimum(1, (d - t) / 0.05); w = 1 + 0.35 * np.sin(TAU * 17 * t + 2 * np.sin(TAU * 3 * t)); sq = np.sin(TAU * np.cumsum(f * (1 + 0.10 * np.sin(TAU * 2.1 * t) + 0.04 * u)) / SR); return bp(g.standard_normal((len(t), 2)), 1500, 6200) * (e * w)[:, None] * 0.45 + (sq * e * 0.05 * (w - 0.6))[:, None]
 fx(marker(0.58, 2500, 1), 76.74, -11)
 # 10: the list of small miracles
 for i in range(10): fx(tap(3200 - i * 170, 0.5, 200), 78.06 + i * 0.065, -17, 0.6 - i * 0.09)
@@ -94,6 +77,7 @@ fx(whoosh(0.5, 300, 3600, False, 0.3, 38), 81.96, -14); fx(whoosh(0.55, 200, 190
 for i in range(9): fx(tap(2400, 0.2, 500), 82.8 + 0.07 * i, -31, 0.5)
 fx(click(), T["night"] + 0.36, -8, 0.3); fx(whoosh(0.9, 130, 3400, False, 0.25, 41), T["night"] + 0.36, -14); fx(whoosh(0.95, 140, 620, False, 0.75, 42), 85.75, -21); fx(thud(74, 0.35, 0.9), 86.68, -12); fx(tap(1500, 0.5, 200), 86.69, -18)
 b_ = tt(1.2); breath = lambda f, d, s: sweep(d, f, f * (1.5 if s else 0.7), 0.7, lambda u: np.sin(np.pi * u) ** 1.4, 70 + s); fx(breath(700, 0.7, 1), 85.95, -33); fx(breath(620, 0.95, 0), 86.95, -31)
+for i in range(18): v = (13 + 30 * i) / 523; x = (v / 2) ** 0.5 if v < 0.5 else 1 - ((1 - v) / 2) ** 0.5; fx(tap(3300 if i % 2 else 2500, 0.18, 210), 86.95 + 1.2 * x, -27 + 3 * np.sin(np.pi * x), 0.5)  # the clock runs through the night: one tick each half hour
 # 11: card day
 for i in range(7):
     t0 = 88.35 + i * 0.25; d = 0.19; t_ = tt(d); e = np.minimum(1, t_ / 0.012) * np.minimum(1, (d - t_) / 0.03); m = lp(saw(112 + 3 * (i % 2), d) + 0.5 * saw(226, d), 1300) * 0.35 + 0.05 * np.sin(TAU * 1780 * t_ * (1 + 0.02 * u.mean())); fx(m * e, t0, -21, -0.1); fx(bp(nz(len(t_)), 1900, 6800) * (e * (0.7 + 0.3 * np.sign(np.sin(TAU * 46 * t_))))[:, None] * 0.35, t0, -20); fx(tap(1400, 0.6, 240), t0 + d, -21); fx(paper(0.2, 1500, 9000, 50, 0.4, 80 + i), t0 + 0.02, -24)

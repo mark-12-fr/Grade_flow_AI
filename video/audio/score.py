@@ -8,7 +8,7 @@ from dsp import *
 HERE = Path(__file__).parent; C = json.loads((HERE / "cues.json").read_text()); T = C["T"]; DUR = T["end"] + 1.0
 STEP = dict(zip("1234567890", ["D4", "E4", "F#4", "G4", "A4", "B4", "C#5", "D5", "E5", "F#5"])); CARD = [91, 93, 88, 90, 90, 93, 85, 87, 92, 94, 88, 89, 90, 90, 93, 95, 88, 90]
 TUNE = [STEP[d] for g in CARD for d in str(g)]; LOOP = {"85": "A4", "87": "B4", "88": "D5", "89": "E5", "90": "F#5", "92": "A5"}
-P = {}; S = {k: Track(DUR) for k in ("drums", "bass", "pluck", "pad", "bells", "fx")}; KICKS = []
+P = {}; S = {k: Track(DUR) for k in ("drums", "bass", "pluck", "pad", "bells", "fx", "desk")}; KICKS = []
 def note(i, t, n, l=0.4, v=80):
     for x in (n if isinstance(n, (list, tuple)) else [n]): P.setdefault(i, []).append((t, l, x, v))
 def line(i, t, seq, v=80, legato=0.97):
@@ -18,8 +18,16 @@ def line(i, t, seq, v=80, legato=0.97):
         t += l
 def up(n, o=1): return N(n) + 12 * o
 def beat(at, k=0.0, s=1.0): S["drums"].add(kick(), at, k); KICKS.append((at, s))
+def desk(a, b, g=-20, step=0.125, paper_at=(0.25, 0.75), stamps=()):
+    """Percussion from the teacher's desk: keys and pencil taps for the sixteenths, a brush of paper between the beats, a rubber stamp for the snare."""
+    for i, t in enumerate(np.arange(a, b - 1e-6, step)): S["desk"].add(key(0.85, 0.75) if i % 4 == 0 else tap([3100, 4300, 3500, 5000][i % 4], 0.5, 330), t, g + (1.5 if i % 4 == 0 else -1.5) + rng.uniform(-1.2, 1.2), 0.45 * (-1) ** i)
+    for bar in np.arange(a, b - 1e-6, 1.0):
+        for k in paper_at:
+            if bar + k < b: S["desk"].add(paper(0.12, 2600, 13000, 90, 0.25, int((bar + k) * 8)), bar + k, g + 1, 0.2)
+        for k in stamps:
+            if bar + k < b: S["desk"].add(stamp(120), bar + k, g + 8, -0.05)
 def hats(a, b, step=0.25, g=-22, off=0.0, accent=4):
-    for i, t in enumerate(np.arange(a + off, b - 1e-6, step)): S["drums"].add(shaker() if step < 0.2 else hat(), t, g + (2.5 if i % accent == 0 else 0) + rng.uniform(-1, 1), rng.uniform(-0.25, 0.25))
+    for i, t in enumerate(np.arange(a + off, b - 1e-6, step)): S["drums"].add(shaker() if step < 0.2 else hat(), t, g + 7 + (2.5 if i % accent == 0 else 0) + rng.uniform(-1, 1), rng.uniform(-0.25, 0.25))
 def tom(at, n="D2", g=-6): t_ = tt(0.5); f = hz(n) * (1 + 0.6 * np.exp(-t_ * 30)); S["drums"].add(np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t_ * 9), at, g)
 def roll(a, b, g0=-30, g1=-12):
     """A snare roll that tightens."""
@@ -38,7 +46,7 @@ for bar, (root, five, ch) in enumerate([("D3", "A2", ["F#4", "A4"]), ("B2", "F#3
     a = 4 + bar * 2
     for k in range(4): note("pizz", a + k * 0.5, root if k % 2 == 0 else five, 0.3, 82 if k == 0 else 70); note("pizz", a + k * 0.5 + 0.25, ch, 0.2, 54 + bar * 4)
     note("contra", a, up(root, -1), 0.9, 66 + bar * 4); note("contra", a + 1, up(five, -1 if bar != 1 else -2), 0.8, 60 + bar * 4)
-note("strings", 8, ["G3", "D4", "A4", "B4"], 2.02, 58); note("strings", 10, ["A3", "E4", "A4", "C#5"], 1.9, 68); line("flute", 8, [("D5", 1), ("G5", 0.5), ("F#5", 0.5), ("E5", 1), ("C#5", 0.5), ("E5", 0.4)], 70); hats(8, 12, 0.125, -31); note("glock", 10, ["E6", "A6"], 1.4, 62); note("timpani", 10, "A2", 0.8, 64)
+desk(4, 8, -25, 0.25, (0.5,)); desk(8, 12, -23, 0.125); note("strings", 8, ["G3", "D4", "A4", "B4"], 2.02, 58); note("strings", 10, ["A3", "E4", "A4", "C#5"], 1.9, 68); line("flute", 8, [("D5", 1), ("G5", 0.5), ("F#5", 0.5), ("E5", 1), ("C#5", 0.5), ("E5", 0.4)], 70); hats(8, 12, 0.125, -31); note("glock", 10, ["E6", "A6"], 1.4, 62); note("timpani", 10, "A2", 0.8, 64)
 for i, v in enumerate(["87", "88", "88", "85", "88", "87", "85", None, "87"]):  # the row with the empty seat: the same bar comes back later as the groove
     if v: note("marimba", 12.5 + i * 0.25, LOOP[v], 0.24, 78 - i * 2)
 note("slow", 12, ["A3", "E4"], 3.0, 34)
@@ -71,7 +79,7 @@ def groove(a, root, ch, tune, energy=1.0, clapg=-15):
     for i in range(16): S["pluck"].add(pluck(tune[i % len(tune)], 0.26, 0.9), a + i * 0.125, -20 + (2.5 if i % 4 == 0 else 0) + rng.uniform(-0.8, 0.8), 0.4 * (-1) ** i)
     for k in (0.25, 0.75, 1.25, 1.75): S["pad"].add(supersaw(ch, 0.2, 2600 * energy, 0.004, 0.08, 900, seed=int(a * 8 + k * 4)), a + k, -19)
     S["pad"].add(supersaw(ch, 2.02, 900, 0.03, 0.06, seed=int(a)), a, -23)
-groove(36, "D2", ["D4", "F#4", "A4", "E5"], TUNE[0:16]); groove(38, "B1", ["D4", "F#4", "A4", "B4"], TUNE[8:24]); groove(40, "G1", ["D4", "F#4", "G4", "B4"], TUNE[16:32]); groove(42, "A1", ["D4", "E4", "A4", "C#5"], TUNE[4:20], 1.15)
+desk(36, 38, -20, stamps=(0.5,)); desk(38, 42, -19, stamps=(0.5,)); desk(42, 44, -18, stamps=(0.5,)); groove(36, "D2", ["D4", "F#4", "A4", "E5"], TUNE[0:16]); groove(38, "B1", ["D4", "F#4", "A4", "B4"], TUNE[8:24]); groove(40, "G1", ["D4", "F#4", "G4", "B4"], TUNE[16:32]); groove(42, "A1", ["D4", "E4", "A4", "C#5"], TUNE[4:20], 1.15)
 for a, arp in zip(C["words"][:4], (["F#4", "B4", "D5"], ["F#4", "B4", "D5", "F#5"], ["G4", "B4", "D5"], ["G4", "B4", "D5", "G5", "B5"])):
     tom(a - 0.02, "D2", -5); note("pizz", a - 0.02, [up(arp[0], -1), arp[0], arp[1]], 0.3, 98); note("brass", a - 0.02, [up(arp[0], -1), arp[0], arp[2]], 0.16, 62)
     for j, n in enumerate(arp): note("harp", a + 0.19 + j * 0.08, up(n), 0.8, 84); S["bells"].add(bell(up(n), 0.7, 0.6), a + 0.19 + j * 0.08, -29, -0.4 + 0.25 * j)
@@ -79,8 +87,8 @@ SCALE = ["A4", "B4", "C#5", "D5", "E5", "F#5", "G5", "A5", "B5", "C#6", "D6", "E
 for i, n in enumerate(SCALE): note("harp", C["words"][4] + 0.02 + i * 0.03, n, 0.6, 68 + i)
 note("strings", 42, ["A3", "E4", "A4", "C#5"], 1.95, 64)
 S["bells"].add(bell("D6", 1.6), 44, -17); S["bells"].add(bell("A6", 1.8), 44.06, -20); note("tremolo", 44, ["A3", "E4", "A4"], 1.78, 56); note("tremolo", 45, ["C#5", "E5"], 0.78, 70)
-for i in range(14): n = "A1"; bassline(44 + i * 0.125 if i >= 8 else 44 + i * 0.125, n, [(0, 0.1, 0)], -17 + i * 0.5)
-roll(44.5, 45.8, -34, -13); S["fx"].add(riser(1.8, 200, 9000, 2), 44.0, -13); beat(44, -3); S["drums"].add(boom(1.4), 44, -15)
+for i in range(14): n = "A1"; bassline(44 + i * 0.125, n, [(0, 0.1, 0)], -22 + i * 0.4)
+roll(44.5, 45.8, -28, -9); desk(44, 45.75, -21, 0.0625); S["fx"].add(riser(1.8, 200, 9000, 2), 44.0, -9); beat(44, -3); S["drums"].add(boom(1.4), 44, -15)
 # 6. The flight ---------------------------------------------------------------------------------------------------------------
 S["drums"].add(boom(3.0, 36), 46, -3); S["drums"].add(crash(3.0), 46, -12, -0.2); S["drums"].add(crash(2.4, 4600), 50, -15, 0.25)
 for a, root, ch, choir in ((46, "D2", ["A3", "D4", "F#4", "A4"], ["D4", "F#4", "A4"]), (48, "B1", ["F#3", "B3", "D4", "F#4"], ["D4", "F#4", "B4"]), (50, "G1", ["G3", "B3", "D4", "G4"], ["D4", "G4", "B4"]), (52, "A1", ["A3", "D4", "E4", "A4"], ["E4", "A4", "C#5"])):
@@ -107,6 +115,7 @@ for bar, (root, ch) in enumerate([("E2", ["D4", "G4", "B4"]), ("A1", ["C#4", "G4
     a = 58 + bar
     for k in (0, 0.5): beat(a + k, -7, 0.7); note("pizz", a + k + 0.25, ch, 0.2, 62)
     bassline(a, root, [(0, 0.3, 0), (0.375, 0.2, 0), (0.75, 0.2, 7)], -12); hats(a, a + 1, 0.125, -33)
+desk(58, 60, -21); desk(60, 62, -20, 0.25, stamps=(0, 0.5)); desk(62, 63.75, -22); 
 for i, n in enumerate(["E5", "F#5", "G5", "A5", "B5", "C#6", "D6", "E6", "F#6"]): S["pluck"].add(pluck(n, 0.22, 0.6), 58.5 + i * 0.125, -25, -0.3 + i * 0.07)
 for q, (root, ch) in enumerate([("F#2", ["A3", "D4", "F#4", "A4", "D5", "F#5", "A5"]), ("G2", ["B3", "D4", "G4", "B4", "D5", "G5", "B5"]), ("A2", ["C#4", "E4", "A4", "C#5", "E5", "A5", "C#6"]), ("B2", ["D4", "F#4", "B4", "D5", "F#5", "B5", "D6"])]):  # four quarters, seven values each
     a = T["fill"] + q * 0.5; beat(a, -5, 0.8); S["drums"].add(clap(), a, -21 + q); note("pizz", a, [root, ch[0], ch[1], ch[2]], 0.35, 88 + q * 4); bassline(a, root, [(0, 0.36, 0)], -12); note("strings", a, ch[1:4], 0.42, 58 + q * 7)
@@ -118,6 +127,7 @@ def loop(a, root, full, g=0.0, drums=True):
     for i, v in enumerate(["87", "88", "88", None, "85", "88", "87", None, "85", "89", "87", None, "88", "92", "90", None]):
         if v and (full or i != 9): note("marimba", a + i * 0.125, LOOP[v], 0.12, 92 + g * 2); S["pluck"].add(pluck(LOOP[v], 0.24, 1.1), a + i * 0.125, -16 + g, 0.25 * (-1) ** i); note("pizz", a + i * 0.125, up(LOOP[v], -1), 0.12, 74 + g * 2)
     if drums:
+        desk(a, a + 2, -19 + g, stamps=(0.5,))
         for k in (0, 0.75, 1.5): beat(a + k, -2 + g)
         for k in (0.5, 1.5): S["drums"].add(clap(), a + k, -13 + g)
         hats(a, a + 2, 0.125, -27 + g); bassline(a, root, [(0, 0.3, 0), (0.375, 0.2, 12), (0.75, 0.22, 0), (1.25, 0.2, 7), (1.5, 0.22, 0), (1.75, 0.2, 12)], -9 + g)
@@ -136,7 +146,7 @@ for i, n in enumerate(["D4", "F#4", "A4", "D5", "F#5", "A5", "D6", "F#6", "A6"])
 for a, root, st, riff in ((78, "D2", ["F#4", "A4", "C5", "D5"], ["D5", "F#5", "A5", "F#5"]), (80, "G1", ["F4", "A4", "B4", "D5"], ["D5", "G5", "B5", "G5"]), (82, "A1", ["E4", "G4", "A4", "C#5"], ["C#5", "E5", "A5", "E5"])):
     for k in (0, 0.625, 1.0, 1.625): beat(a + k, -1 if k == 0 else -4)
     for k in (0.5, 1.5): S["drums"].add(clap(), a + k, -10)
-    hats(a, a + 2, 0.125, -25); bassline(a, root, [(0, 0.17, 0), (0.25, 0.1, 12), (0.375, 0.14, 0), (0.625, 0.17, 0), (0.875, 0.1, 12), (1.0, 0.14, 0), (1.25, 0.12, 10), (1.375, 0.12, 12), (1.625, 0.15, 7), (1.8125, 0.12, 10)], -7)
+    hats(a, a + 2, 0.125, -25); desk(a, a + 2, -18, stamps=(0.5,)); bassline(a, root, [(0, 0.17, 0), (0.25, 0.1, 12), (0.375, 0.14, 0), (0.625, 0.17, 0), (0.875, 0.1, 12), (1.0, 0.14, 0), (1.25, 0.12, 10), (1.375, 0.12, 12), (1.625, 0.15, 7), (1.8125, 0.12, 10)], -7)
     for k, l in ((0, 0.22), (0.375, 0.1), (1.125, 0.1), (1.375, 0.2)): note("brass", a + k, st, l, 100 if k == 0 else 84); note("strings", a + k, [up(n) for n in st[1:]], l, 72)
     for i, k in enumerate((0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75)): note("marimba", a + k, riff[i % 4], 0.12, 76)
     S["drums"].add(boom(1.0, 42), a, -12); S["drums"].add(crash(1.0, 5600), a, -20)

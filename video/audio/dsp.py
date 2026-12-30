@@ -119,8 +119,29 @@ def compress(x, thr=-18, ratio=2.0, a=0.01, r=0.15, knee=6.0):
     e = 20 * np.log10(follow(x, a, r) + 1e-9); o = e - thr; g = np.where(o <= -knee / 2, 0, np.where(o >= knee / 2, o, (o + knee / 2) ** 2 / (2 * knee))) * (1 / ratio - 1); return x * db(hold(g, len(x)))[:, None]
 def limit(x, ceil=-1.0, look=0.004, rel=0.09):
     """True-peak limiter with look-ahead."""
-    c = db(ceil); up = np.abs(signal.resample_poly(x, 4, 1, axis=0)).max(1); m = up[:len(x) * 4].reshape(-1, 4).max(1); need = np.minimum(1, c / np.maximum(m, 1e-9)); L = int(look * SR); from_min = -signal.convolve(-0 * need, [1])[:len(need)] * 0
+    c = db(ceil); up = np.abs(signal.resample_poly(x, 4, 1, axis=0)).max(1); m = up[:len(x) * 4].reshape(-1, 4).max(1); need = np.minimum(1, c / np.maximum(m, 1e-9)); L = int(look * SR)
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
     g = minimum_filter1d(need, 2 * L + 1); k = np.exp(-1 / (rel * SR)); h = SR // 2000; gs = g[: len(g) // h * h].reshape(-1, h).min(1); out = np.empty_like(gs); y = 1.0; kk = k ** h
     for i, v in enumerate(gs): y = v if v < y else 1 - (1 - y) * kk; y = min(y, v) if v < y else y; out[i] = y
-    g2 = np.minimum(np.interp(np.arange(len(g)), (np.arange(len(out)) + 0.5) * h, out), g); g2 = uniform_filter1d(g2, L); return x * np.minimum(g2, 1)[:, None] + from_min[:, None]
+    g2 = np.minimum(np.interp(np.arange(len(g)), (np.arange(len(out)) + 0.5) * h, out), g); g2 = uniform_filter1d(g2, L); return x * np.minimum(g2, 1)[:, None]
+
+# ---- The teacher's desk: keys, stamps, paper, a marker. Used as effects and as the drum kit. ----
+def nz(n, st=True): return rng.standard_normal((n, 2) if st else n)
+def ex(t, k, at=0.0): return np.where(t >= at, np.exp(-np.maximum(0, t - at) * k), 0)[:, None]
+def key(deep=1.0, hard=1.0):
+    t = tt(0.17); n = len(t); up = rng.uniform(0.07, 0.095); f = rng.uniform(190, 235) / deep
+    return hard * (bp(nz(n), 1900, 7800) * ex(t, 430) * 0.8 + bp(nz(n), 320 / deep, 1250 / deep) * ex(t, 120 / deep) * 1.3 + (np.sin(TAU * f * t) * 0.42)[:, None] * ex(t, 62 / deep) + bp(nz(n), 2600, 9000) * ex(t, 640, up) * 0.28)
+def tap(f=2600, w=0.8, k=300): t = tt(0.05); return bp(nz(len(t)), f / (1 + w), min(20000, f * (1 + w))) * ex(t, k)
+def click(): t = tt(0.14); return bp(nz(len(t)), 2400, 9500) * (ex(t, 900) + 0.6 * ex(t, 1100, 0.074)) + bp(nz(len(t)), 700, 1600) * ex(t, 420) * 0.7
+def pop(f=430, up=2.1, dur=0.1): t = tt(dur); fr = f * up ** np.minimum(1, t / (dur * 0.6)); return np.sin(TAU * np.cumsum(fr) / SR) * np.exp(-t * 30) * np.minimum(1, t / 0.002)
+def thud(f=72, dur=0.4, dirt=0.6): t = tt(dur); y = np.sin(TAU * np.cumsum(f * (1 + 0.8 * np.exp(-t * 45))) / SR) * np.exp(-t * 13); return (y[:, None] + lp(nz(len(t)), 420) * ex(t, 40) * dirt * 2.2)
+def stamp(f=95): t = tt(0.24); return thud(f, 0.24, 0.8) * 0.7 + bp(nz(len(t)), 500, 4200) * ex(t, 95) * 0.8
+def paper(dur=0.35, lo=1100, hi=8500, dens=60, at=0.35, seed=0):
+    """A sheet that moves: a soft rush, and little creases in it (each one a burst of a few milliseconds, not a click)."""
+    g = np.random.default_rng(seed); n = int(dur * SR); t = np.arange(n) / SR; u = t / dur; e = np.where(u < at, (u / at) ** 1.3, np.maximum(0, 1 - (u - at) / (1 - at)) ** 1.6); body = bp(g.standard_normal((n, 2)), lo, hi) * 0.4; cr = np.zeros((n, 2))
+    for p in g.integers(0, n, max(3, int(dens * dur))):
+        k = min(n - p, int(g.uniform(0.002, 0.009) * SR)); q = np.arange(k) / SR; cr[p:p + k] += g.standard_normal((k, 2)) * (np.minimum(1, q / 0.0004) * np.exp(-q * g.uniform(350, 900)) * g.uniform(0.25, 1))[:, None]
+    knots = np.arange(0, dur + 0.03, 0.03); wob = 1 + 0.5 * np.interp(t, knots, g.uniform(-1, 1, len(knots))); return (body * wob[:, None] + bp(cr, lo, min(hi, 7500)) * 0.9) * e[:, None]
+def swish(dur=0.4, lo=700, hi=5200, up=True, at=0.6, seed=0): return whoosh(dur, lo, hi, up, at, seed)
+def marker(d=0.6, f=2300, seed=0):
+    t = tt(d); u = t / d; g = np.random.default_rng(seed); e = np.minimum(1, t / 0.03) * np.minimum(1, (d - t) / 0.05); w = 1 + 0.35 * np.sin(TAU * 17 * t + 2 * np.sin(TAU * 3 * t)); sq = np.sin(TAU * np.cumsum(f * (1 + 0.10 * np.sin(TAU * 2.1 * t) + 0.04 * u)) / SR); return bp(g.standard_normal((len(t), 2)), 1500, 6200) * (e * w)[:, None] * 0.45 + (sq * e * 0.05 * (w - 0.6))[:, None]

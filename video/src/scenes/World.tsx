@@ -30,8 +30,10 @@ const camera = (t: number): Cam => ({
   pitch: keys(t, [[0, 0], [T.pull2, 0], [10.2, 34], [T.seat, 36, E.lin], [13.1, 0, E.io4], [T.tip, 0], [17.3, 79, E.io3], [24.4, 84, E.io2]]),
   yaw: keys(t, [[0, 0], [T.pull1, 0], [6.0, 5], [T.pull2, 7, E.lin], [10.2, 40], [T.seat, 43, E.lin], [13.1, 4, E.io4], [T.tip, 3], [17.3, 0]]),
   roll: keys(t, [[0, 0], [T.pull2, 0], [10.2, -14], [T.seat, -15, E.lin], [13.1, 0, E.io4]]),
-  eye: keys(t, [[0, 2600], [T.pull2, 2600], [10.2, 1500], [T.seat, 1500], [13.1, 2600], [T.tip, 2600], [17.3, 1900]]), lens: keys(t, [[0, 26], [T.pull1, 26], [6.0, 14], [T.pull2, 14], [10.2, 20], [T.seat, 20], [13.1, 12], [17.3, 10]])
+  eye: keys(t, [[0, 2600], [T.pull2, 2600], [10.2, 1500], [T.seat, 1500], [13.1, 2600], [T.tip, 2600], [17.3, 1900]]), lens: keys(t, [[0, 26], [T.pull1, 26], [6.0, 14], [T.pull2, 14], [10.2, 8], [T.seat, 8], [13.1, 12], [17.3, 10]])
 });
+/** How far in front of the point looked at the 91 is: the wide shot of the class record keeps it sharp. */
+const depth91 = (c: Cam) => { const r = Math.PI / 180, p = (c.pitch ?? 0) * r, y = (c.yaw ?? 0) * r; return ((HOME.cy - c.y) * Math.sin(p) - (HOME.cx - c.x) * Math.sin(y) * Math.cos(p)) * c.zoom; };
 
 /** How open the tired eyes are. */
 const lids = (t: number) => Math.min(1 - win(t, 22.25, 22.6, 0.13, 0.17), 1 - win(t, 23.2, 23.68, 0.16, 0.24), 1 - E.io2(prog(t, T.close, 0.42)) + (t > T.open ? 0.42 * win(t, T.open, T.open + 0.26, 0.12, 0.12) + E.io3(prog(t, T.open + 0.24, 0.42)) : 0));
@@ -43,7 +45,7 @@ function Hopper({ from, to, at, dur, text }: { from: string; to: string; at: num
 const HOPS = [['F8', 'AA9'], ['G8', 'AC9'], ['H8', 'AD9'], ['I8', 'AA10'], ['J8', 'AC10']].map(([from, to], i) => { const b = cellBox(from); void b; const c = from.charCodeAt(0) - 65; return Hopper({ from, to, at: T.hand + i * 0.42, dur: 0.44, text: String(RECORD[7][c]) }); });
 
 export function World({ t }: { t: number }) {
-  const cam = camera(t); const hair = 1.5 / cam.zoom; const n = nod(t); const night = E.io2(prog(t, 19.8, 3.2)); const macro = t > T.swap - 0.12; const hand = handState(t);
+  const cam = camera(t); cam.focus = 0.85 * depth91(cam) * E.io2(prog(t, 7.6, 1.6)) * (1 - E.io2(prog(t, 12.0, 0.9))); const hair = 1.5 / cam.zoom; const n = nod(t); const night = E.io2(prog(t, 19.8, 3.2)); const macro = t > T.swap - 0.12; const hand = handState(t);
   const lit = E.in2(prog(t, T.pull1 - 0.1, 3.0)) * 6200; const born = spring(t, T.born, 2.6, 0.38);
   // 91 on the sheet, then standing up on the floor, then jumping to the wall as the eyes close.
   const stand = E.io3(prog(t, 16.0, 0.8)), leap = E.io2(prog(t, 23.75, 0.95)), goal = onWall('AA9'); const proud = spring(t, 6.35, 2.2, 0.4) - spring(t, 7.4, 1.6, 0.7);

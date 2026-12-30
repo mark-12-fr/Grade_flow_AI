@@ -1,6 +1,6 @@
 /** The narrator's captions, typed into a spreadsheet formula bar. The name box shows the real cell 91 is in at that moment. */
 import { SCRIPT, T } from '../timeline';
-import { clamp, E, keys, mix, prog, spring } from './math';
+import { clamp, E, keys, lerp, mix, prog, spring } from './math';
 import { useT } from './film';
 import { GROOVE } from '../scenes/Inside';
 
@@ -20,9 +20,10 @@ export function Bar() {
   const caret = (Math.floor(t * 2.2) % 2 === 0 || !full) ? 1 : 0; const cell = t < SCRIPT[0].at || (undo >= 1 && t < T.fold + 0.05) ? 'F21' : lastAct !== null ? 'I21' : url ? 'URL' : cutAt !== undefined && t >= cutAt ? (cutAt === T.groove ? [...GROOVE].reverse().find((n) => n.at <= t)?.ref ?? 'AA9' : SCRIPT[i + 1].cell) : line?.cell ?? '';
   // Hidden while the picture should be alone: the flight, and the last long look at the card.
   const show = Math.min(spring(t, 0.25, 1.6, 0.8), 1 - E.io3(prog(t, T.burst - 0.1, 0.5)) + E.out4(prog(t, T.land - 0.1, 0.6)), 1 - E.io2(prog(t, T.dark - 0.2, 0.5)) + E.io2(prog(t, T.morning + 0.2, 0.6)));
+  const cta = url ? E.io4(prog(t, T.tag + 0.02, 0.62)) : 0; // for the web address the bar shortens and comes closer
   const swap = line ? 1 - E.out3(prog(t, line.at - 0.02, 0.28)) : 0; const c = (a: string, b: string) => mix(a, b, day), ink = (a: string, b: string) => (day > 0.5 ? b : a);
   return (
-    <div style={{ position: 'absolute', left: 340, top: 958, width: 1240, height: 68, transform: `translateY(${(1 - clamp(show)) * 150}px)`, borderRadius: 14, display: 'flex', alignItems: 'center', background: c('#101b2f', '#ffffff'), boxShadow: `0 0 0 1.5px ${c('#2a3d5f', '#d3dbe7')}, 0 18px 50px rgba(8,14,30,${0.5 - 0.32 * day})`, overflow: 'hidden', fontFamily: 'Inter,sans-serif' }}>
+    <div style={{ position: 'absolute', left: lerp(340, 603, cta), top: 958, width: lerp(1240, 714, cta), height: 68, transform: `translateY(${(1 - clamp(show)) * 150 - 34 * cta}px) scale(${lerp(1, 1.62, cta)})`, borderRadius: 14, display: 'flex', alignItems: 'center', background: c('#101b2f', '#ffffff'), boxShadow: `0 0 0 1.5px ${c('#2a3d5f', '#d3dbe7')}, 0 18px 50px rgba(8,14,30,${0.5 - 0.32 * day})`, overflow: 'hidden', fontFamily: 'Inter,sans-serif' }}>
       <div style={{ width: 164, height: '100%', display: 'grid', placeItems: 'center', background: c('#16243d', '#f3f6fa'), borderRight: `1.5px solid ${c('#2a3d5f', '#d3dbe7')}`, color: ink('#f5a524', '#b45309'), font: '650 25px/1 Inter', letterSpacing: '.01em', fontVariantNumeric: 'tabular-nums' }}><span style={{ transform: `translateY(${swap * 26}px)`, opacity: 1 - swap }}>{cell}</span></div>
       <div style={{ width: 66, textAlign: 'center', font: 'italic 600 27px/1 Georgia,"Liberation Serif",serif', color: ink('#6f86ac', '#94a3b8') }}>fx</div>
       <div style={{ flex: 1, whiteSpace: 'pre', font: '520 30.5px/68px Inter', letterSpacing: '-0.012em', color: ink('#eaf1fb', '#0f172a'), opacity: 1 - gone }}>{text}<span style={{ display: 'inline-block', width: 2.5, height: 35, marginLeft: 3, verticalAlign: '-7px', background: ink('#f5a524', '#2563eb'), opacity: caret }} /></div>

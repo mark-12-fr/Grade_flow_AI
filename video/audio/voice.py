@@ -1,11 +1,14 @@
 """Reads the script aloud with ElevenLabs and lays every line on the film's timeline.
 
-    ELEVENLABS_API_KEY=... python3 voice.py ../out/voice.wav [--narrator NAME_OR_ID] [--other NAME_OR_ID] [--model ID] [--levels] [--list]
+    ELEVENLABS_API_KEY=... python3 voice.py ../out/voice.wav [--design [--take 2]] [--narrator NAME_OR_ID] [--other NAME_OR_ID] [--model ID] [--levels] [--list]
 
+--design makes two voices for this film and saves them in the account as "Film 91" and "Film 88". Later runs find them by name.
+Without it, a fitting voice is picked from the ones the account already has. (ElevenLabs ends its old default voices on 31 December 2026,
+and free accounts cannot use Voice Library voices through the API, so a new account may have none.)
 Lines are kept in out/voice/, so only new or changed lines use up credits (the whole script is about 1,000 characters).
 --levels also writes src/voice.json: the 91 then hops with the real voice, but the talking scenes have to be rendered again.
 """
-import hashlib, json, os, subprocess, sys, urllib.error, urllib.request
+import base64, hashlib, json, os, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -20,9 +23,19 @@ def ask(path, body=None):
     try:
         with urllib.request.urlopen(q, timeout=90) as r: return r.read()
     except urllib.error.HTTPError as e: sys.exit(f"ElevenLabs answered {e.code} for {path.split('?')[0]}: {e.read().decode(errors='replace')[:400]}")
+    except urllib.error.URLError as e: sys.exit(f"Could not reach {HOST}: {e.reason}")
 
 VOICES = json.loads(ask("/v1/voices"))["voices"]
+CAST = {"Film 91": ("A warm, bright young woman from the Philippines with a light Filipino accent. She sounds small, sincere and curious, with a smile in her voice, like someone telling a true story to a friend. Close to the microphone, natural pace, never salesy. Clean studio recording.", [0, 1, 8, 25]),
+        "Film 88": ("A cheerful young man from the Philippines with a light Filipino accent. Eager, a little shy, quick and light, smiling while he speaks. Clean studio recording.", [27, 9, 10])}
+def design(name):
+    about, lines = CAST[name]; r = json.loads(ask("/v1/text-to-voice/design?output_format=mp3_44100_128", {"voice_description": about, "model_id": "eleven_ttv_v3", "text": " ".join(LINES[i].get("say") or LINES[i]["text"] for i in lines), "seed": 91}))["previews"]
+    for k, x in enumerate(r, 1): (KEEP / f"design-{name[-2:]}-take{k}.mp3").write_bytes(base64.b64decode(x["audio_base_64"]))
+    take = min(len(r), int(flag("take", 1))); v = json.loads(ask("/v1/text-to-voice", {"voice_name": name, "voice_description": about, "generated_voice_id": r[take - 1]["generated_voice_id"]})); print(f"new voice {name}: take {take} of {len(r)}, all takes are in {KEEP}"); return v
+if "--design" in sys.argv: VOICES = [v for v in VOICES if v["name"] not in CAST] + [design(n) for n in CAST]
+if not VOICES: sys.exit("This account has no voices that the API may use. Run it again with --design to make two for the film.")
 def pick(wanted, prefer, but=None):
+    if not wanted: wanted = next((v["voice_id"] for v in VOICES if v["name"] == ("Film 88" if but else "Film 91")), None)
     for v in VOICES:
         if wanted and wanted.lower() in (v["voice_id"].lower(), v["name"].lower(), v["name"].split(" - ")[0].lower()): return v
     if wanted: sys.exit(f"No voice called {wanted}. There are: " + ", ".join(v["name"] for v in VOICES))

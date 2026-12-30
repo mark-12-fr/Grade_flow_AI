@@ -70,7 +70,13 @@ ELEVENLABS_API_KEY=your-key npm run voice
 npm run sound:mix-voice && npm run join
 ```
 
-The music steps back under the voice. `python3 audio/voice.py --list` shows the voices, and `--narrator "Name"` picks one.
+The music steps back under the voice. The script picks a fitting voice from the ones in your account. `npm run voice -- --list` shows them, and `--narrator "Name"` picks one yourself.
+
+Free accounts cannot use Voice Library voices through the API, and the old default voices end on 31 December 2026, so a new account may have none. In that case, let the script make two voices for this film. It saves them in your account and puts every take in `out/voice/`, so you can listen and choose another one with `--take 2`:
+
+```bash
+ELEVENLABS_API_KEY=your-key npm run voice -- --design
+```
 
 ### Film the app again
 

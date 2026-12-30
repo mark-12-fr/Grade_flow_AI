@@ -22,7 +22,7 @@ export const T = {
   // 11. Card day
   morning: 88.0, foldPaper: 90.4, unfold: 92.0, look: 94.0, mark: 101.4,
   // 12 and 13. The name, and one more grade
-  morph: 103.0, logo: 104.0, cut: 109.0, last8a: 109.6, last8b: 109.9, lastBorn: 110.5, end: 113.0
+  morph: 103.0, logo: 104.0, tag: 107.25, url: 107.9, cut: 111.0, last8a: 111.6, last8b: 111.9, lastBorn: 112.5, end: 115.5
 } as const;
 
 export interface Line { at: number; dur: number; text: string; say?: string; cell: string; who?: 'other' }
@@ -55,5 +55,5 @@ export const SCRIPT: Line[] = [
   { at: 94.5, dur: 2.6, text: 'She looked at me for a long, long time.', cell: 'AA9' },
   { at: 98.5, dur: 4.1, text: 'I’m only a number. But I got here exactly the way she earned me.', cell: 'AA9' },
   { at: 104.4, dur: 3.2, text: 'GradeFlow AI. Every grade, right where it belongs.', cell: 'AI' },
-  { at: 110.8, dur: 1.5, text: 'Hi. I’m an 88.', say: 'Hi. I’m an eighty-eight.', cell: 'I21', who: 'other' }
+  { at: 112.8, dur: 1.5, text: 'Hi. I’m an 88.', say: 'Hi. I’m an eighty-eight.', cell: 'I21', who: 'other' }
 ];

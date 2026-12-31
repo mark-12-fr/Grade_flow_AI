@@ -12,6 +12,12 @@ import { Logo, Sting, UndoKeys } from './scenes/Ending';
 import { E, lerp, prog } from './lib/math';
 import { T } from './timeline';
 
+/** Nobody should wonder whether these are real learners: said before the first name appears, and again next to the web address. */
+function Notice() {
+  const t = useT(); const start = E.io2(prog(t, 0.4, 0.5)) * (1 - E.io2(prog(t, 3.4, 0.35))), finish = t < T.cut ? E.io2(prog(t, T.url + 0.35, 0.5)) : 0;
+  const a = Math.max(start, finish); return a > 0 ? <div style={{ position: 'absolute', left: 0, right: 0, top: 1033, textAlign: 'center', opacity: a }}><span style={{ display: 'inline-block', padding: '7px 16px', borderRadius: 9, background: '#0b1326', font: '500 22px/1 Inter', color: '#a9bbd8' }}>All names, LRNs and grades are fictional. The app is real.</span></div> : null;
+}
+
 function Scenes({ quality }: { quality: number }) {
   const t = useT(); const rewound = t < T.rewind ? t : lerp(T.rewind, 11.4, E.io3(prog(t, T.rewind, 1.5)));
   return <AbsoluteFill style={{ background: '#0b1220' }}>
@@ -26,6 +32,7 @@ function Scenes({ quality }: { quality: number }) {
     {t >= T.morph && t < T.cut && <Logo t={t} />}
     {t >= T.burst && t < T.land && <Flight t={t} quality={quality} />}
     {t >= T.cut && <Sting t={t} />}
+    <Notice />
     <Bar />
     {t > 114.9 && <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: E.io2(prog(t, 114.95, 0.4)) }} />}
   </AbsoluteFill>;

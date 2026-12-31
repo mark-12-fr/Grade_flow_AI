@@ -3,7 +3,7 @@
 A two-minute film for GradeFlow AI (1920×1080, 60 fps, 1 min 55.5 s), made with [Remotion](https://www.remotion.dev).
 The storyteller is a single grade: a 91 that belongs to Maria Clara Santos. We follow it from the class record, through a long night of typing by hand, to the report card in her mother's hands.
 
-Every school, learner, teacher and grade in it is made up. The screens, the SF9 and the SF10 are the app's own.
+Every school, learner, LRN, teacher and grade in it is made up, and the film says so at the start and next to the web address. The screens, the SF9 and the SF10 are the app's own.
 
 | Time | What happens |
 |---|---|
@@ -44,7 +44,7 @@ npm run sound
 npm run film
 ```
 
-`npm run film` renders 212 small pieces, four at a time, and skips the ones that are done, so it can be stopped and started again. It takes a little over an hour on four cores. Then put the pieces and the sound together:
+`npm run film` renders 221 small pieces, four at a time, and skips the ones that are done, so it can be stopped and started again. It takes a little over an hour on four cores. Then put the pieces and the sound together:
 
 ```bash
 npm run join
@@ -87,4 +87,4 @@ ELEVENLABS_API_KEY=your-key npm run voice -- --design
 3. `snap.cjs`, `snap-school.cjs`, `snap-sf10.cjs`, `snap-mobile.cjs`, then `flat-css.cjs`.
 4. In the app's folder: `npx tsx export-refs.ts <state-complete.json> <refs.json>` for the names and places of the cells. Then `annotate.cjs`, `measure.cjs`, `cards.cjs` and `print.py`.
 
-The class record comes from `data/make_class_record.py`.
+The class record comes from `data/make_class_record.py`. Never film with a real class: everything on these pages can be read in the video.

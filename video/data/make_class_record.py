@@ -21,6 +21,7 @@ from openpyxl.utils import get_column_letter
 
 HERE = Path(__file__).parent
 SCHOOL = "Bagong Umaga High School"
+PRINCIPAL = "Dr. Liwayway Sinag"
 half_up = lambda a, b: int((a + b) / 2 + 0.5)
 
 SUBJECTS = [  # the short headers a teacher really types, and the semester
@@ -89,7 +90,7 @@ def build_class(path):
     ws["A1"] = f"{SCHOOL} - Senior High School Department"
     ws["A2"] = "CLASS RECORD  S.Y. 2026-2027"
     ws["A3"] = "Strand: HUMSS    Grade 12    Section: HUMSS12-A"
-    ws["A4"] = "Adviser: Ms. Luz D. Liwanag        Principal: Dr. Liwayway Sinag"
+    ws["A4"] = f"Adviser: Ms. Luz D. Liwanag        Principal: {PRINCIPAL}"
     h1, h2 = ["No.", "Learner's Name", "LRN", "Sex", "Birthdate"], [""] * 5
     for name, sem in SUBJECTS:
         h1 += [name, "", ""]; h2 += (["Q1", "Q2", "Sem 1 Final"] if sem == 1 else ["Q3", "Q4", "Sem 2 Final"])
@@ -185,6 +186,8 @@ def build_school(path):
                     else: row += [None, None, None]
                 for c, v in enumerate(row, 1): ws.cell(r, c, v)
                 r += 1
+    # Schools keep a report card in the same workbook; GradeFlow reads the principal's name there.
+    card = wb.create_sheet("SF9"); card["J18"] = PRINCIPAL; card["J19"] = "Principal"
     wb.save(path)
     print("wrote", path, "|", n, "learners,", len(sizes), "sections,", len(STRANDS), "strands")
 

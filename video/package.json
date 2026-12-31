@@ -1,0 +1,36 @@
+{
+  "name": "gradeflow-film",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Life of a 91: a promotional film for GradeFlow AI, made with Remotion from the app's own screens",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "peek": "node scripts/peek.mjs",
+    "sound": "node scripts/cues.mjs && mkdir -p out/audio && cd audio && python3 score.py ../out/audio && python3 sfx.py ../out/audio && python3 mix.py ../out/audio ../out/mix.wav",
+    "voice": "cd audio && python3 voice.py ../out/voice.wav",
+    "sound:mix-voice": "cd audio && python3 mix.py ../out/audio ../out/mix.wav ../out/voice.wav",
+    "film": "node scripts/film.mjs",
+    "join": "node scripts/film.mjs --join"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@remotion/bundler": "^4.0.552",
+    "@remotion/cli": "^4.0.552",
+    "@remotion/renderer": "^4.0.552",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "postcss": "^8.5.35",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
+  }
+}

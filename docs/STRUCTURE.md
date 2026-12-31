@@ -15,7 +15,10 @@ Grade_flow_AI/
     vendor/               bundled third-party code
   public/assets/          images and logos
   tests/                  vitest tests for the backend code
-  samples/                the script that builds the fictional sample workbook (public/samples/messy_class.xlsx)
+  public/reel/            the promo reels (plain HTML, CSS and JS), their engine and soundtrack
+  samples/                the scripts that build the fictional sample workbooks (public/samples/messy_class.xlsx, samples/template_class.xlsx)
+  scripts/                films the app for the reels and turns a reel into an MP4
+  video/                  the film "The Life of a 91": its own Remotion project, see video/README.md
   docs/                   documentation (this folder)
   .env                    SECRETS, git-ignored (create it yourself, see docs/ENV.md)
 ```

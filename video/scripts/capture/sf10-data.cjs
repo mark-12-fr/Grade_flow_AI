@@ -1,0 +1,22 @@
+// Maria Clara's permanent record: Grade 11 is added (fictional) so the SF10 is complete; Grade 12 comes from the class record the app read.
+const G11 = [
+  ['1', [['Core', 'Oral Communication', 88, 90], ['Core', 'Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino', 90, 92], ['Core', 'General Mathematics', 85, 87], ['Core', 'Earth and Life Science', 87, 88], ['Core', 'Understanding Culture, Society and Politics', 90, 92], ['Core', 'Physical Education and Health', 92, 94], ['Applied', 'English for Academic and Professional Purposes', 89, 90], ['Specialized', 'Introduction to World Religions and Belief Systems', 90, 93]]],
+  ['2', [['Core', 'Reading and Writing Skills', 89, 92], ['Core', 'Pagbasa at Pagsusuri ng Iba\'t Ibang Teksto', 90, 92], ['Core', 'Statistics and Probability', 85, 88], ['Core', '21st Century Literature from the Philippines and the World', 92, 94], ['Core', 'Personal Development', 90, 92], ['Core', 'Physical Education and Health', 93, 94], ['Applied', 'Research in Daily Life 1', 88, 90], ['Specialized', 'Creative Writing', 92, 95]]]
+];
+const EMPTY = { from: '', to: '', school: '', schoolId: '', teacher: '', rows: [] };
+const up = (a, b) => Math.round((a + b) / 2);
+exports.withSf10 = (state, semestersFor) => {
+  const st = structuredClone(state); const m = st.students.find((s) => s.name.startsWith('Santos'));
+  const school = 'Bagong Umaga High School'; const track = 'HUMSS';
+  const sem = (level, n, rows, section, adviser, sy) => { const avg = Math.round(rows.reduce((t, r) => t + r.f, 0) / rows.length); return { school, schoolId: '000091', gradeLevel: level, sy, sem: n, track, section, rows: rows.map((r) => ({ category: r.c, subject: r.s, q1: String(r.a), q2: String(r.b), final: String(r.f), action: 'PASSED' })), average: String(avg), averageAction: 'PASSED', remarks: '', adviser, principal: 'Dr. Liwayway Sinag', dateChecked: '', remedial: EMPTY }; };
+  const g11 = G11.map(([n, rows]) => sem('11', n, rows.map(([c, s, a, b]) => ({ c, s, a, b, f: up(a, b) })), 'HUMSS11-A', 'Mr. Allan Molave', '2025-2026'));
+  const g12 = semestersFor.map(([n, qs, subs]) => sem('12', n, subs.map(([c, key, s]) => { const g = m.grades[key]; return { c, s, a: g[qs[0]], b: g[qs[1]], f: g.final }; }), 'HUMSS12-A', 'Ms. Luz D. Liwanag', '2026-2027'));
+  const all = [...g11, ...g12]; const shs = Math.round(all.reduce((t, x) => t + Number(x.average), 0) / 4);
+  const base = { eligibility: { jhsCompleter: true, jhsGenAve: '90', schoolName: 'Bagong Umaga High School', schoolAddress: 'Iloilo City', completionDate: '06/2025', admissionDate: '08/2025' }, semesters: all, completion: { trackAccomplished: 'HUMSS', shsAverage: String(shs), certifiedBy: 'Dr. Liwayway Sinag', graduationDate: '04/2027' } };
+  m.birthdate = m.birthdate && /^\d{4}-/.test(m.birthdate) ? `${m.birthdate.slice(5, 7)}/${m.birthdate.slice(8, 10)}/${m.birthdate.slice(0, 4)}` : m.birthdate;
+  m.sf10 = base; st.sf10Students = []; st.sf10Index = st.students.indexOf(m); return st;
+};
+exports.G12 = [
+  ['1', ['q1', 'q2'], [['Core', 'media_information_literacy', 'Media and Information Literacy'], ['Core', 'philosophy', 'Introduction to the Philosophy of the Human Person'], ['Core', 'contemporary_arts', 'Contemporary Philippine Arts from the Regions'], ['Core', 'physical_science', 'Physical Science'], ['Core', 'pe_health_first', 'Physical Education and Health'], ['Applied', 'research_daily_life', 'Research in Daily Life 2'], ['Applied', 'filipino_larang', 'Pagsulat sa Filipino sa Piling Larang'], ['Specialized', 'creative_writing', 'Creative Writing/Malikhaing Pagsulat'], ['Specialized', 'applied_social_sciences', 'Disciplines and Ideas in the Applied Social Sciences']]],
+  ['2', ['q3', 'q4'], [['Core', 'pe_health_second', 'Physical Education and Health'], ['Applied', 'entrepreneurship', 'Entrepreneurship'], ['Applied', 'inquiries_immersion', 'Inquiries, Investigations and Immersion'], ['Applied', 'empowerment_technologies', 'Empowerment Technologies'], ['Specialized', 'creative_nonfiction', 'Creative Nonfiction: The Literary Essay'], ['Specialized', 'philippine_politics', 'Philippine Politics and Governance'], ['Specialized', 'trends_networks', 'Trends, Networks and Critical Thinking in the 21st Century Culture'], ['Specialized', 'community_engagement', 'Community Engagement, Solidarity and Citizenship'], ['Specialized', 'culminating_activity', 'Culminating Activity']]]
+];

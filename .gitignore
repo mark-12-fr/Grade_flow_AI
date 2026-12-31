@@ -20,3 +20,10 @@ __pycache__/
 # editor / OS
 .DS_Store
 .idea/
+
+# rendered reel output (npm run reel)
+*.mp4
+*.wav
+reel-frame.png
+public/reel/*.new/
+*.srt

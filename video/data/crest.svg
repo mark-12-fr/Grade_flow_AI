@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <path id="top" d="M256 256m-203 0a203 203 0 0 1 406 0"/>
+    <path id="bottom" d="M256 256m-222 0a222 222 0 0 0 444 0"/>
+    <clipPath id="disc"><circle cx="256" cy="256" r="172"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="252" fill="#14213d"/>
+  <circle cx="256" cy="256" r="244" fill="none" stroke="#f5a524" stroke-width="5"/>
+  <circle cx="256" cy="256" r="176" fill="#f5a524"/>
+  <circle cx="256" cy="256" r="172" fill="#fff8e6"/>
+  <g clip-path="url(#disc)">
+    <g stroke="#f5a524" stroke-width="15" stroke-linecap="round">
+      <path d="M256 130V88M190 148l-20-36M322 148l20-36M142 196l-35-22M370 196l35-22M118 258H78M394 258h40"/>
+    </g>
+    <circle cx="256" cy="262" r="92" fill="#f5a524"/>
+    <rect x="70" y="276" width="372" height="170" fill="#24375f"/>
+    <path d="M256 300c-34-26-86-32-128-20v96c42-12 94-6 128 20 34-26 86-32 128-20v-96c-42-12-94-6-128 20Z" fill="#fff"/>
+    <path d="M256 300v96" stroke="#24375f" stroke-width="7"/>
+    <path d="M152 304c28-5 56-2 80 9M152 328c28-5 56-2 80 9M152 352c28-5 56-2 80 9M360 304c-28-5-56-2-80 9M360 328c-28-5-56-2-80 9M360 352c-28-5-56-2-80 9" stroke="#b9c6dc" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+  <g font-family="Inter, Arial, sans-serif" font-weight="800" fill="#ffffff" text-anchor="middle">
+    <text font-size="44" letter-spacing="8"><textPath href="#top" startOffset="50%">BAGONG UMAGA</textPath></text>
+    <text font-size="29" letter-spacing="5"><textPath href="#bottom" startOffset="50%">SENIOR HIGH SCHOOL</textPath></text>
+  </g>
+  <g fill="#f5a524"><circle cx="51" cy="290" r="7"/><circle cx="461" cy="290" r="7"/></g>
+</svg>

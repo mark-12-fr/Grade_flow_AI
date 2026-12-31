@@ -1,0 +1,202 @@
+{
+ "view": {
+  "width": 1440,
+  "height": 810
+ },
+ "snaps": {
+  "upload-empty": {
+   "height": 875,
+   "scrollY": 0,
+   "scrolls": []
+  },
+  "upload-reading": {
+   "height": 875,
+   "scrollY": 0,
+   "scrolls": []
+  },
+  "upload-ready": {
+   "height": 875,
+   "scrollY": 0,
+   "scrolls": []
+  },
+  "verification": {
+   "height": 2769,
+   "scrollY": 0,
+   "scrolls": []
+  },
+  "sf9-list": {
+   "height": 1705,
+   "scrollY": 0,
+   "scrolls": [
+    [
+     "sf10-list",
+     0
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-maria": {
+   "height": 1705,
+   "scrollY": 773,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-helper": {
+   "height": 1879,
+   "scrollY": 0,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-deciding": {
+   "height": 2012,
+   "scrollY": 441,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-decided": {
+   "height": 1793,
+   "scrollY": 441,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-maria-full": {
+   "height": 1619,
+   "scrollY": 687,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-missing": {
+   "height": 1705,
+   "scrollY": 773,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-missing-selected": {
+   "height": 1705,
+   "scrollY": 801,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-missing-typing": {
+   "height": 1705,
+   "scrollY": 801,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-missing-fixed": {
+   "height": 1619,
+   "scrollY": 715,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "sf9-complete": {
+   "height": 1619,
+   "scrollY": 0,
+   "scrolls": [
+    [
+     "sf10-list",
+     339.8147888183594
+    ],
+    [
+     "xl-scroll",
+     0
+    ]
+   ]
+  },
+  "ranking": {
+   "height": 1023,
+   "scrollY": 0,
+   "scrolls": [
+    [
+     "rank-scroll",
+     0
+    ]
+   ]
+  },
+  "settings": {
+   "height": 875,
+   "scrollY": 0,
+   "scrolls": []
+  },
+  "history": {
+   "height": 875,
+   "scrollY": 0,
+   "scrolls": []
+  }
+ }
+}

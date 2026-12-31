@@ -30,7 +30,7 @@ const LENS = 46, TAN = Math.tan((LENS * Math.PI) / 360);
 export const LAND_ZOOM = 1080 / (2 * 226 * TAN);
 
 interface Grade { card: number; x: number; y: number; w: number; at: number; dur: number; h: number[]; text: string }
-const GRADES: Grade[] = NAMES.flatMap((name, card) => GRADE_CELLS.map((ref, j) => ({ ref, j, text: TEXTS[name][ref] })).filter((g) => !(card === MARIA && g.ref === 'AA9') && !(name.startsWith('Reyes') && g.ref === 'AC11') && g.text).map((g) => { const n = card * 54 + g.j, [x, y] = local(g.ref); return { card, x, y, w: at9(g.ref).w, text: g.text, at: 50.1 + hash(card * 9.1) * 0.7 + (g.j / 54) * 2.25 + hash(n) * 0.12, dur: 1.25 + hash(n + 5) * 0.5, h: [1, 2, 3, 4, 5, 6, 7].map((k) => hash(n * 1.37 + k * 19.7)) }; }));
+const GRADES: Grade[] = NAMES.flatMap((name, card) => GRADE_CELLS.map((ref, j) => ({ ref, j, text: TEXTS[name][ref] })).filter((g) => !(card === MARIA && g.ref === 'AA9') && !(name.startsWith('Penitente') && g.ref === 'AC11') && g.text).map((g) => { const n = card * 54 + g.j, [x, y] = local(g.ref); return { card, x, y, w: at9(g.ref).w, text: g.text, at: 50.1 + hash(card * 9.1) * 0.7 + (g.j / 54) * 2.25 + hash(n) * 0.12, dur: 1.25 + hash(n + 5) * 0.5, h: [1, 2, 3, 4, 5, 6, 7].map((k) => hash(n * 1.37 + k * 19.7)) }; }));
 /** For the sound: when each grade lands, how far to the left or right, and what it says. */
 export const GRADE_LIST = GRADES.map((g) => ({ at: g.at, pan: ((PLACE[g.card] % 4) - 1.5) / 1.5, text: g.text }));
 

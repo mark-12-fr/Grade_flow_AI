@@ -10,7 +10,7 @@ async function open({ width = 1440, height = 900, dpr = 1, theme = 'light', spla
 }
 async function signIn(page) {
   await page.goto(APP + '/login'); await page.waitForSelector('input[type=email]');
-  await page.fill('input[type=email]', 'rosa.lim@bagongumaga.edu.ph'); await page.fill('input[autocomplete="current-password"]', 'local-only-91');
+  await page.fill('input[type=email]', 'luz.liwanag@bagongumaga.edu.ph'); await page.fill('input[autocomplete="current-password"]', 'local-only-91');
   await page.click('button[type=submit]'); await page.waitForURL('**/k8m2q7'); await page.waitForSelector('#browse-sf9');
 }
 async function uploadSf9(page, file) {

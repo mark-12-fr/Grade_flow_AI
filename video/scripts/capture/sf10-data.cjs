@@ -8,11 +8,11 @@ const up = (a, b) => Math.round((a + b) / 2);
 exports.withSf10 = (state, semestersFor) => {
   const st = structuredClone(state); const m = st.students.find((s) => s.name.startsWith('Santos'));
   const school = 'Bagong Umaga High School'; const track = 'HUMSS';
-  const sem = (level, n, rows, section, adviser, sy) => { const avg = Math.round(rows.reduce((t, r) => t + r.f, 0) / rows.length); return { school, schoolId: '000091', gradeLevel: level, sy, sem: n, track, section, rows: rows.map((r) => ({ category: r.c, subject: r.s, q1: String(r.a), q2: String(r.b), final: String(r.f), action: 'PASSED' })), average: String(avg), averageAction: 'PASSED', remarks: '', adviser, principal: 'Dr. Elena Navarro', dateChecked: '', remedial: EMPTY }; };
-  const g11 = G11.map(([n, rows]) => sem('11', n, rows.map(([c, s, a, b]) => ({ c, s, a, b, f: up(a, b) })), 'HUMSS11-A', 'Mr. Allan Miranda', '2025-2026'));
-  const g12 = semestersFor.map(([n, qs, subs]) => sem('12', n, subs.map(([c, key, s]) => { const g = m.grades[key]; return { c, s, a: g[qs[0]], b: g[qs[1]], f: g.final }; }), 'HUMSS12-A', 'Ms. Rosa D. Lim', '2026-2027'));
+  const sem = (level, n, rows, section, adviser, sy) => { const avg = Math.round(rows.reduce((t, r) => t + r.f, 0) / rows.length); return { school, schoolId: '000091', gradeLevel: level, sy, sem: n, track, section, rows: rows.map((r) => ({ category: r.c, subject: r.s, q1: String(r.a), q2: String(r.b), final: String(r.f), action: 'PASSED' })), average: String(avg), averageAction: 'PASSED', remarks: '', adviser, principal: 'Dr. Liwayway Sinag', dateChecked: '', remedial: EMPTY }; };
+  const g11 = G11.map(([n, rows]) => sem('11', n, rows.map(([c, s, a, b]) => ({ c, s, a, b, f: up(a, b) })), 'HUMSS11-A', 'Mr. Allan Molave', '2025-2026'));
+  const g12 = semestersFor.map(([n, qs, subs]) => sem('12', n, subs.map(([c, key, s]) => { const g = m.grades[key]; return { c, s, a: g[qs[0]], b: g[qs[1]], f: g.final }; }), 'HUMSS12-A', 'Ms. Luz D. Liwanag', '2026-2027'));
   const all = [...g11, ...g12]; const shs = Math.round(all.reduce((t, x) => t + Number(x.average), 0) / 4);
-  const base = { eligibility: { jhsCompleter: true, jhsGenAve: '90', schoolName: 'Bagong Umaga High School', schoolAddress: 'Iloilo City', completionDate: '06/2025', admissionDate: '08/2025' }, semesters: all, completion: { trackAccomplished: 'HUMSS', shsAverage: String(shs), certifiedBy: 'Dr. Elena Navarro', graduationDate: '04/2027' } };
+  const base = { eligibility: { jhsCompleter: true, jhsGenAve: '90', schoolName: 'Bagong Umaga High School', schoolAddress: 'Iloilo City', completionDate: '06/2025', admissionDate: '08/2025' }, semesters: all, completion: { trackAccomplished: 'HUMSS', shsAverage: String(shs), certifiedBy: 'Dr. Liwayway Sinag', graduationDate: '04/2027' } };
   m.birthdate = m.birthdate && /^\d{4}-/.test(m.birthdate) ? `${m.birthdate.slice(5, 7)}/${m.birthdate.slice(8, 10)}/${m.birthdate.slice(0, 4)}` : m.birthdate;
   m.sf10 = base; st.sf10Students = []; st.sf10Index = st.students.indexOf(m); return st;
 };

@@ -80,7 +80,7 @@ async function grabHtml() {
   await page.click('details.sf10-edit summary'); await page.waitForTimeout(600);
   await page.click('.sf10-row:nth-child(14) .sf10-row-main'); await page.waitForTimeout(1300); await snap('sf9-maria-full');
 
-  // The missing grade: Juan Miguel, second quarter.
+  // The missing grade: Placido, second quarter.
   await page.click('.sf10-row:nth-child(12) .sf10-row-main'); await page.waitForTimeout(1300); await snap('sf9-missing');
   const spot = await page.evaluate(() => { const m = document.querySelector('.xl-missing').getBoundingClientRect(); return { x: m.x + m.width / 2, y: m.y + m.height / 2 }; });
   await page.mouse.click(spot.x, spot.y); await page.waitForTimeout(200); await snap('sf9-missing-selected');

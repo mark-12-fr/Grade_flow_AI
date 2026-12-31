@@ -1,12 +1,13 @@
 """
-Builds the two workbooks the film uses. Every learner, teacher and school in them is fictional.
+Builds the two workbooks the film uses. Nobody in them is real, and it should show at a glance: the class comes from the novels,
+epics and folk tales Filipinos read at school, the 412 learners of the whole school are named after nature, and LRNs start with zeros.
 
   class_record.xlsx   one messy class record (16 learners, 18 subjects, 864 grade cells, exactly one left blank)
   school_list.xlsx    one school-wide list (six strands), for the "whole school" moment
 
 Rules the film depends on (checked at the end):
   - 91 appears exactly once in the class record: Maria Clara Santos, MIL, first quarter, cell F21
-  - exactly one grade cell is blank: Juan Miguel Reyes, CPAR, second quarter
+  - exactly one grade cell is blank: Placido Penitente, CPAR, second quarter
   - Maria Clara's general average is 90 (with honors); had her 91 been typed as 19 it would be 88
 """
 import random
@@ -31,14 +32,26 @@ SUBJECTS = [  # the short headers a teacher really types, and the semester
 MONTHS = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr"]
 DAYS = [10, 22, 23, 21, 22, 20, 14, 20, 19, 21, 12]
 CLASS = [  # name, sex, the level the grades sit around
-    ("Aquino, Shiela", "F", 84), ("Bautista, Rafael", "M", 80), ("Castillo, Nathan", "M", 82), ("Cruz, Angelica", "F", 87),
-    ("Dela Cruz, Mark Anthony", "M", 79), ("Domingo, Kenneth", "M", 83), ("Flores, Jasmine", "F", 94), ("Garcia, Paolo", "M", 81),
-    ("Mendoza, Bea Louise", "F", 86), ("Navarro, Isabel", "F", 92), ("Ramos, Kyla Mae", "F", 85), ("Reyes, Juan Miguel", "M", 86),
-    ("Salvador, Hazel", "F", 88), ("Santos, Maria Clara", "F", 90), ("Torres, Carlo", "M", 78), ("Villanueva, Dennis", "M", 82),
+    ("Albanya, Laura", "F", 84),  # Florante at Laura
+    ("Briseo, Florante", "M", 80),  # Florante at Laura
+    ("Bumbaran, Bantugan", "M", 82),  # Darangen, the epic of the Maranao
+    ("Cristales, Maria Blanca", "F", 87),  # Ibong Adarna
+    ("Dela Cruz, Juan", "M", 79),  # everybody
+    ("Donggon, Labaw", "M", 83),  # Hinilawod, the epic of Panay
+    ("Gomez, Paulita", "F", 94),  # El filibusterismo
+    ("Ibarra, Crisostomo", "M", 81),  # Noli me tangere
+    ("Kannoyan, Ines", "F", 86),  # Biag ni Lam-ang
+    ("Magayon, Daraga", "F", 92),  # the legend of Mayon
+    ("Makiling, Maria", "F", 85),  # the legend of Mount Makiling
+    ("Penitente, Placido", "M", 86),  # El filibusterismo, where the class register is unkind to him too
+    ("Persia, Flerida", "F", 88),  # Florante at Laura
+    ("Santos, Maria Clara", "F", 90),  # Noli me tangere
+    ("Sileno, Adolfo", "M", 78),  # Florante at Laura
+    ("Tawalisi, Urduja", "F", 82),  # the legend of Princess Urduja
 ]
 MARIA = [(91, 93), (88, 90), (90, 93), (85, 87), (92, 94), (88, 89), (90, 90), (93, 95), (88, 90),
          (93, 95), (89, 90), (87, 89), (92, 94), (89, 90), (86, 88), (88, 90), (90, 90), (92, 93)]
-BLANK = ("Reyes, Juan Miguel", "CPAR", 1)  # the one empty seat: second quarter
+BLANK = ("Penitente, Placido", "CPAR", 1)  # the one empty seat: second quarter
 
 
 def class_grades(rng):
@@ -65,7 +78,7 @@ def class_grades(rng):
                 break
         out[name] = rows
     i = [s for s, _ in SUBJECTS].index("CPAR")
-    out["Reyes, Juan Miguel"][i] = (85, 89, 87)
+    out["Penitente, Placido"][i] = (85, 89, 87)
     return out
 
 
@@ -76,7 +89,7 @@ def build_class(path):
     ws["A1"] = f"{SCHOOL} - Senior High School Department"
     ws["A2"] = "CLASS RECORD  S.Y. 2026-2027"
     ws["A3"] = "Strand: HUMSS    Grade 12    Section: HUMSS12-A"
-    ws["A4"] = "Adviser: Ms. Rosa D. Lim        Principal: Dr. Elena Navarro"
+    ws["A4"] = "Adviser: Ms. Luz D. Liwanag        Principal: Dr. Liwayway Sinag"
     h1, h2 = ["No.", "Learner's Name", "LRN", "Sex", "Birthdate"], [""] * 5
     for name, sem in SUBJECTS:
         h1 += [name, "", ""]; h2 += (["Q1", "Q2", "Sem 1 Final"] if sem == 1 else ["Q3", "Q4", "Sem 2 Final"])
@@ -86,7 +99,7 @@ def build_class(path):
     for c, v in enumerate(h2, 1): ws.cell(7, c, v or None)
     for i, (name, sex, _) in enumerate(CLASS, 1):
         born = f"200{rng.choice([8, 9])}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}"
-        row = [i, name, f"9100260000{i:02d}", sex, born]
+        row = [i, name, f"{i:012d}", sex, born]
         for a, b, f in grades[name]: row += [a, b, f]
         for d in DAYS: row += [d, d - rng.choice([0, 0, 0, 0, 1, 1, 2])]
         for c, v in enumerate(row, 1): ws.cell(7 + i, c, v)
@@ -111,7 +124,7 @@ def build_class(path):
 
 
 FIRST = "Aaron Abigail Adrian Aira Alden Alyssa Andrea Angelo Anton Ariana Bernadette Bianca Bryan Camille Carla Cedric Celine Christian Clarisse Daniel Danica Darren Diana Edgar Elaine Eliza Emman Erika Ethan Faith Francis Gabriel Gian Glenda Hannah Harold Ian Inigo Irene Ivan Jacob Janelle Jared Jessa Joaquin Joshua Joy Julia Justin Karen Karl Katrina Kevin Kristine Lance Lara Leah Lester Liza Lorenzo Luis Mara Marco Marian Mateo Mica Miguel Mikaela Nadine Neil Nicole Noel Patricia Paula Ralph Raymond Regine Rhea Rico Rina Ronald Rose Ruth Samuel Sarah Sean Sofia Stephen Theresa Tristan Vanessa Victor Vince Wendy Xander Yna Zoe".split()
-LAST = "Abad Alcantara Andrade Arroyo Baltazar Belmonte Buenaventura Cabrera Calderon Cordero Cortez Custodio De Leon,Del Rosario,Enriquez Escobar Espino Fajardo Fernandez Francisco Gallardo Gonzales Guevarra Hernandez Ignacio Javier Jimenez Lacson Ledesma Legaspi Lopez Luna Macaraeg Magno Manalo Marasigan Mercado Miranda Montero Morales Natividad Ocampo Padilla Panganiban Pascual Perez Quijano Quintos Ramirez Rivera Robles Rosales Salazar Samonte Santiago Sarmiento Serrano Soriano Suarez Tolentino Trinidad Valdez Velasco Vergara Yap Zamora".replace("De Leon,Del Rosario,", "Deleon Delrosario ").split()
+LAST = "Agila Agos Alapaap Alitaptap Alon Amihan Anahaw Araw Bagwis Bahaghari Banaba Batis Bayabas Baybayin Bituin Bukal Bukid Bulaklak Bulalakaw Bundok Buwan Dagat Dahon Dalampasigan Dalandan Dapithapon Gubat Gumamela Habagat Hamog Hangin Ilangilang Ilog Isla Kabibe Kalachuchi Kamagong Kapis Kawayan Kidlat Lambak Langit Lawa Luntian Mangga Maya Molave Mutya Narra Niyog Parola Pawikan Perlas Rosal Sampaguita Santan Silahis Takipsilim Tala Talisay Talon Tamaraw Ulan Ulap Walingwaling Yakal".split()  # eagle, current, cloud, firefly, wave...
 STRANDS = {  # strand text in the list -> (sections, its own subject columns on top of the shared ones)
     "Accountancy, Business and Management": (["ABM12-A", "ABM12-B", "ABM12-C"], [
         "Physical Science", "Business Finance", "Fundamentals of Accountancy, Business and Management 2",
@@ -131,8 +144,8 @@ STRANDS = {  # strand text in the list -> (sections, its own subject columns on 
 SHARED = ["Media and Information Literacy", "Introduction to the Philosophy of the Human Person", "Contemporary Philippine Arts from the Regions",
           "Physical Education and Health 1", "Practical Research 2", "Pagsulat sa Filipino sa Piling Larangan", "Physical Education and Health 2",
           "Inquiries, Investigations and Immersion", "Empowerment Technologies"]
-ADVISERS = ["Ms. Liza Manalo", "Mr. Ramon Abad", "Ms. Tessa Cordero", "Mr. Jun Pascual", "Ms. Carmela Yap", "Ms. Rosa D. Lim", "Mr. Allan Miranda",
-            "Ms. Grace Tolentino", "Mr. Paul Serrano", "Ms. Nina Velasco", "Mr. Dante Robles", "Ms. Fe Ocampo", "Ms. Joan Lacson"]
+ADVISERS = ["Ms. Liza Bituin", "Mr. Ramon Narra", "Ms. Tessa Sampaguita", "Mr. Jun Kawayan", "Ms. Carmela Perlas", "Ms. Luz D. Liwanag", "Mr. Allan Molave",
+            "Ms. Grace Bahaghari", "Mr. Paul Habagat", "Ms. Nina Alon", "Mr. Dante Bundok", "Ms. Fe Ulap", "Ms. Joan Tala"]
 
 
 def build_school(path):
@@ -163,7 +176,7 @@ def build_school(path):
                 if nm not in seen: seen.add(nm); people.append(nm)
             for nm in sorted(people):
                 n += 1; base = rng.randint(78, 94)
-                row = [n, f"9100261{n:05d}", nm, rng.choice([17, 17, 18]), rng.choice(["Male", "Female"]), f"200{rng.choice([8, 9])}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}", section, strand, adviser]
+                row = [n, f"{100000 + n:012d}", nm, rng.choice([17, 17, 18]), rng.choice(["Male", "Female"]), f"200{rng.choice([8, 9])}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}", section, strand, adviser]
                 row += [rng.choice([0, 0, 0, 0, 1, 1, 2]) for _ in months]
                 for s in columns:
                     if s in SHARED or s in own:

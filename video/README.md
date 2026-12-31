@@ -3,7 +3,14 @@
 A two-minute film for GradeFlow AI (1920×1080, 60 fps, 1 min 55.5 s), made with [Remotion](https://www.remotion.dev).
 The storyteller is a single grade: a 91 that belongs to Maria Clara Santos. We follow it from the class record, through a long night of typing by hand, to the report card in her mother's hands.
 
-Every school, learner, LRN, teacher and grade in it is made up, and the film says so at the start and next to the web address. The screens, the SF9 and the SF10 are the app's own.
+Nobody in it is real, and it should show at a glance:
+
+- The 16 learners come from the novels, epics and folk tales Filipinos read at school: Maria Clara Santos and Crisostomo Ibarra (*Noli me tangere*), Placido Penitente (*El filibusterismo*), Florante and Laura, Labaw Donggon (*Hinilawod*, the epic of Panay), Maria Makiling, and of course Juan Dela Cruz.
+- The 412 learners of the whole school are named after nature: Agila, Bituin, Ulap.
+- Every LRN starts with zeros. The school, its ID, the teachers, the birthdays and the grades are invented too.
+- The film says so on screen, at the start and next to the web address.
+
+The screens, the SF9 and the SF10 are the app's own.
 
 | Time | What happens |
 |---|---|
@@ -88,3 +95,4 @@ ELEVENLABS_API_KEY=your-key npm run voice -- --design
 4. In the app's folder: `npx tsx export-refs.ts <state-complete.json> <refs.json>` for the names and places of the cells. Then `annotate.cjs`, `measure.cjs`, `cards.cjs` and `print.py`.
 
 The class record comes from `data/make_class_record.py`. Never film with a real class: everything on these pages can be read in the video.
+After the app has run, `refs.json` becomes `src/captured/forms.json`, the rows of `data/class_record.xlsx` become `src/captured/class_record.json`, and `out/capture/sf9-maria.pdf` goes to `data/`, where `print.py` reads it.

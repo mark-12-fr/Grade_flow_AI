@@ -27,6 +27,8 @@ Free AI keys (one provider is enough; to serve more teachers at once, add keys f
 
 ## Promo reel
 
+**The film in [`video/`](video/README.md) is the one to post.** The three reels below are older: they show an earlier version of the app, its default principal, and invented LRNs that look like real ones.
+
 `public/reel/index.html` is a 34-second, 1920×1080 promo with six scenes: identity, promise, how to use, SF9 and SF10, no guessing, and the closing card. It uses only fictional learners.
 
 `public/reel/vertical.html` is a 26-second, 1080×1920 cut for Facebook Reels and TikTok. It opens with a hook ("Still encoding SF9s by hand?"), cuts on every bar at 120 BPM with whip transitions, and uses big word-pop captions and punch zooms on the same real screens and PDFs. Its text stays clear of the bottom of the frame, where Reels and TikTok draw their own captions. Export it with `npm run reel:vertical`. It accepts the same flags as `npm run reel`.
